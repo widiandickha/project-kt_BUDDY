@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uji Coba Stress Buddy</title>
+<link rel="icon" href="assets/cat/idle.png">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="assets/cat/idle.png" alt=""> Stress Buddy <span>uji coba</span></div>
+  <ol class="steps" id="steps">
+    <li data-s="intro">Persetujuan</li><li data-s="calib">Kalibrasi</li><li data-s="demo">Mencoba</li><li data-s="survey">Kuesioner</li>
+  </ol>
+</header>
+
+<main>
+<!-- 1. Pembuka + persetujuan + data responden -->
+<section id="s-intro" class="screen card narrow">
+  <h1>Uji coba aplikasi Stress Buddy</h1>
+  <p>Stress Buddy memantau tanda kelelahan dari kamera laptop: mata terpejam lama (PERCLOS), frekuensi kedip, menguap, tangan memegang dahi, dan gerak kepala. Hasilnya berupa skor 0–100 dan seekor kucing virtual (Buddy) yang memberi saran.</p>
+  <div class="note">
+    <b>Yang akan Anda lakukan (±10 menit)</b>
+    <ol>
+      <li>Kalibrasi 20 detik (buka mata normal, lalu pejamkan mata).</li>
+      <li>Mencoba aplikasi minimal 3 menit, disarankan 5 menit, sambil mengikuti beberapa instruksi singkat.</li>
+      <li>Mengisi kuesioner (±3 menit).</li>
+    </ol>
+  </div>
+  <div class="note privacy">
+    <b>Privasi</b>
+    Video diproses di browser Anda sendiri dan <b>tidak dikirim atau disimpan ke mana pun</b>. Yang dikirim hanya jawaban kuesioner dan ringkasan angka sesi (misalnya rata-rata skor dan jumlah kedip), tanpa nama dan tanpa gambar. Anda boleh berhenti kapan saja dengan menutup halaman ini.
+  </div>
+  <p class="hint">Gunakan laptop dengan webcam, browser Chrome/Edge terbaru, dan tempat dengan cahaya cukup. Duduk menghadap kamera seperti saat bekerja.</p>
+
+  <form id="f-intro">
+    <div class="grid2">
+      <label>Usia (tahun)<input type="number" name="usia" min="15" max="80" required></label>
+      <label>Jenis kelamin
+        <select name="jenis_kelamin" required><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option><option>Tidak ingin menyebut</option></select>
+      </label>
+      <label>Status
+        <select name="status" required><option value="">Pilih</option><option>Mahasiswa</option><option>Pekerja</option><option>Lainnya</option></select>
+      </label>
+      <label>Memakai kacamata saat ini?
+        <select name="kacamata" required><option value="">Pilih</option><option>Ya</option><option>Tidak</option></select>
+      </label>
+      <label class="span2">Rata-rata jam di depan laptop per hari
+        <select name="jam_laptop" required><option value="">Pilih</option><option>&lt; 2 jam</option><option>2–4 jam</option><option>4–6 jam</option><option>6–8 jam</option><option>&gt; 8 jam</option></select>
+      </label>
+    </div>
+    <fieldset class="scale">
+      <legend>Seberapa lelah atau tegang Anda <b>saat ini</b>?</legend>
+      <div class="opts" data-name="lelah_sebelum"></div>
+      <div class="ends"><span>1 = sangat segar/tenang</span><span>5 = sangat lelah/tegang</span></div>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="setuju" required> Saya sudah membaca penjelasan di atas dan bersedia ikut uji coba secara sukarela.</label>
+    <button class="primary" type="submit">Lanjut: nyalakan kamera</button>
+  </form>
+</section>
+
+<!-- 2. Memuat model + kalibrasi -->
+<section id="s-calib" class="screen card" hidden>
+  <div class="calib-wrap">
+    <div class="video-box">
+      <canvas id="cv-calib"></canvas>
+      <div class="video-msg" id="calib-msg">Menyiapkan…</div>
+    </div>
+    <div class="calib-side">
+      <h2>Kalibrasi</h2>
+      <p id="calib-text">Memuat model. Ini butuh beberapa detik saat pertama kali.</p>
+      <div class="bar"><div id="calib-bar"></div></div>
+      <p class="hint" id="calib-sub"></p>
+      <button class="primary" id="btn-calib" disabled>Mulai kalibrasi</button>
+      <button class="ghost" id="btn-skip-calib" hidden>Lewati, pakai ambang bawaan</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Demo -->
+<section id="s-demo" class="screen" hidden>
+  <div class="demo">
+    <div class="left">
+      <div class="card video-card">
+        <div class="video-box">
+          <canvas id="cv-demo"></canvas>
+          <div class="video-msg" id="demo-msg" hidden></div>
+        </div>
+        <div class="meta"><span id="m-timer">00:00</span><span id="m-fps"></span><span id="m-face"></span></div>
+      </div>
+
+      <div class="card buddy" id="buddy">
+        <div class="cat-wrap" id="cat-wrap" title="Klik aku!">
+          <span class="fx" id="fx"></span>
+          <img id="cat" src="assets/cat/idle.png" alt="Buddy">
+        </div>
+        <div class="bubble-area">
+          <div class="label">Virtual Buddy</div>
+          <p class="idle-text" id="bubble-idle">Buddy sedang menemanimu. Ekspresinya berubah sesuai kondisimu, dan saran muncul di sini.</p>
+          <div class="bubble" id="bubble" hidden>
+            <p id="bubble-text"></p>
+            <div class="bubble-btn"><button id="b-ok">Oke</button><button id="b-later" class="ghost">Nanti</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card score-card">
+        <div class="score-row">
+          <div>
+            <div class="label">Skor stres/kelelahan</div>
+            <div class="score"><span id="score">–</span><small>/100</small></div>
+          </div>
+          <div class="level" id="level">menunggu data</div>
+        </div>
+        <div class="gauge"><div id="gauge"></div><i style="left:35%"></i><i style="left:65%"></i></div>
+        <div class="ind" id="indicators"></div>
+        <canvas id="spark" height="60"></canvas>
+      </div>
+
+      <div class="card tasks">
+        <div class="label">Coba lakukan ini <span class="hint">(otomatis tercentang)</span></div>
+        <ul id="tasks"></ul>
+        <button class="primary" id="btn-finish" disabled>Selesai mencoba</button>
+        <p class="hint" id="finish-hint"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Kuesioner -->
+<section id="s-survey" class="screen card narrow" hidden>
+  <h1>Kuesioner</h1>
+  <p>Jawab sesuai pengalaman Anda barusan. Tidak ada jawaban benar atau salah.</p>
+  <form id="f-survey">
+    <h3>A. Kegunaan aplikasi (System Usability Scale)</h3>
+    <p class="hint">1 = sangat tidak setuju, 5 = sangat setuju</p>
+    <div id="q-sus"></div>
+    <h3>B. Pengalaman memakai Stress Buddy</h3>
+    <p class="hint">1 = sangat tidak setuju, 5 = sangat setuju</p>
+    <div id="q-extra"></div>
+    <h3>C. Kondisi Anda</h3>
+    <fieldset class="scale q" data-q="lelah_sesudah">
+      <legend>Seberapa lelah atau tegang Anda <b>saat ini</b>?</legend>
+      <div class="opts" data-name="lelah_sesudah"></div>
+      <div class="ends"><span>1 = sangat segar/tenang</span><span>5 = sangat lelah/tegang</span></div>
+    </fieldset>
+    <label>Kritik dan saran (opsional)<textarea name="komentar" rows="3" maxlength="1000"></textarea></label>
+    <p class="error" id="survey-err" hidden>Masih ada pertanyaan yang belum dijawab.</p>
+    <button class="primary" type="submit" id="btn-submit">Kirim jawaban</button>
+  </form>
+</section>
+
+<!-- 5. Selesai -->
+<section id="s-done" class="screen card narrow center" hidden>
+  <img src="assets/cat/celebrate.png" class="done-cat" alt="">
+  <h1>Terima kasih!</h1>
+  <p id="done-text">Jawaban Anda sudah terkirim.</p>
+  <div class="summary" id="summary"></div>
+  <button class="ghost" id="btn-download">Unduh salinan jawaban</button>
+</section>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
