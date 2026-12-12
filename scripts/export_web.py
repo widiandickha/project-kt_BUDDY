@@ -54,15 +54,26 @@ def write_generated(cfg: dict) -> Path:
 
 
 def copy_sprites() -> int:
-    """Buddy sprites (preview sheet skipped)."""
+    """Buddy sprites (preview sheet skipped) + an idle frame with closed eyes for blinking."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    src = ROOT / "src/buddy/assets/cat"
     dst = WEB / "assets" / "cat"
     dst.mkdir(parents=True, exist_ok=True)
     n = 0
-    for p in (ROOT / "src/buddy/assets/cat").glob("*.png"):
+    for p in src.glob("*.png"):
         if not p.name.startswith("_"):
             shutil.copy2(p, dst / p.name)
             n += 1
-    return n
+    # idle_blink.png: the closed "happy" eyes pasted onto the idle pose (same head position, 512 px canvas).
+    idle = Image.open(src / "idle.png").convert("RGBA")
+    happy = Image.open(src / "happy.png").convert("RGBA")
+    mask = Image.new("L", idle.size, 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse((170, 138, 264, 240), fill=255)
+    draw.ellipse((248, 138, 342, 240), fill=255)
+    Image.composite(happy, idle, mask.filter(ImageFilter.GaussianBlur(3))).save(dst / "idle_blink.png", optimize=True)
+    return n + 1
 
 
 def export_models(cfg: dict) -> None:

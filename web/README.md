@@ -1,6 +1,6 @@
 # Demo web Stress Buddy + kuesioner
 
-Versi browser dari Stress Buddy untuk uji coba pengguna. Responden membuka satu link, menjalani kalibrasi, mencoba aplikasi minimal 3 menit (disarankan 5 menit), lalu mengisi kuesioner di halaman yang sama. Jawaban langsung masuk ke Google Sheet.
+Versi browser dari Stress Buddy untuk uji coba pengguna. Responden membuka satu link, menjalani kalibrasi, mencoba aplikasi selama yang dia mau (tidak ada batas minimal), lalu mengisi kuesioner satu pertanyaan per layar di halaman yang sama. Tampilan mengikuti bahasa desain slide presentasi Stress Buddy (krem, bata, persik, Fredoka + Nunito). Jawaban langsung masuk ke Google Sheet.
 
 ## Isi
 
@@ -10,7 +10,7 @@ Versi browser dari Stress Buddy untuk uji coba pengguna. Responden membuka satu 
 | `js/detect.js` | MediaPipe Face Landmarker, YOLOv8n wajah 3 kelas (ONNX), YOLOv8n-pose (ONNX) |
 | `js/analysis.js` | Port 1:1 aturan Python: fusi mata, jendela geser, skor + EMA + histeresis, kalibrasi, kebiasaan, mesin status Buddy, cooldown saran |
 | `js/generated.js` | Parameter `config.yaml` dan bank saran, dibuat oleh `scripts/export_web.py` |
-| `js/settings.js` | **Diubah sebelum link dibagikan**: URL Google Sheet, lama minimal demo |
+| `js/settings.js` | **Diubah sebelum link dibagikan**: URL Google Sheet, kode studi |
 | `apps_script.gs` | Penampung jawaban di Google Sheets |
 | `models/`, `assets/cat/` | Model ONNX, landmarker, sprite Buddy (dibuat oleh `scripts/export_web.py`) |
 
@@ -72,7 +72,7 @@ Lalu buka <http://localhost:8000>.
 
 ## Data yang terkumpul (satu baris per responden)
 
-- **Responden:** usia, jenis kelamin, status, kacamata, jam di depan laptop per hari.
+- **Responden:** `nama`, usia, jenis kelamin, status, kacamata, jam di depan laptop per hari.
 - **Kondisi diri:** `lelah_sebelum` dan `lelah_sesudah` (skala 1–5).
 - **SUS:** `sus_1` … `sus_10` dan `sus_skor` (0–100; item ganjil = jawaban − 1, item genap = 5 − jawaban, jumlah × 2,5).
 - **Pengalaman (1–5):** `kesesuaian_level`, `respons_deteksi`, `kejelasan_saran`, `kepercayaan_saran`, `gangguan` (item negatif), `kelucuan`, `rasa_aman_privasi`, `ingin_memakai_lagi`, ditambah `komentar`. Nama kolom `gangguan` … `ingin_memakai_lagi` sama dengan `scripts/analyze_questionnaire.py ux`.
@@ -81,9 +81,10 @@ Lalu buka <http://localhost:8000>.
   - Indikator: `perclos_rata`, `kedip_per_menit_rata`, `menguap_total`, `tangan_dahi_total`, `pejam_lama_total`.
   - Buddy: `saran_tampil`, `saran_oke`.
   - Kalibrasi: `kalibrasi_ok` dan `ear_ambang`.
-  - Teknis: `fps_rata`, `backend`, `browser`, `perangkat`, `durasi_demo_detik`, `tugas_selesai`.
+  - Teknis: `fps_rata`, `backend`, `browser`, `perangkat`, `durasi_demo_detik`.
+  - Interaksi: `coba_terdeteksi` (kartu "Mau coba?" yang terdeteksi: pejam, menguap, dahi), `kedip_total`, `elus_buddy` (berapa kali Buddy diklik).
 
-Tidak ada gambar, video, nama, atau email yang dikirim.
+Tidak ada gambar atau video yang dikirim. Nama hanya untuk catatan peneliti; di laporan dan artikel pakai kode responden (R01, R02, …), bukan nama.
 
 ## Perbedaan dengan aplikasi desktop (tulis di bagian metode)
 
