@@ -2,7 +2,7 @@
 
 // URL Web App Google Apps Script (lihat web/README.md langkah 2). Kosong = jawaban tidak terkirim,
 // responden hanya bisa mengunduh salinan jawaban.
-export const SHEET_ENDPOINT = "";
+export const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbwTJNjdM484tV-aABfTVwnsk03wBhiLksUuZvcP8ze8g2QgoPGMzGRvhfa2gu4FjJ2Evw/exec";
 
 // Lama minimal sesi demo sebelum tombol "Selesai" aktif (detik). Disarankan 5 menit.
 export const MIN_DEMO_SEC = 180;
