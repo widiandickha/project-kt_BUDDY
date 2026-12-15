@@ -16,13 +16,13 @@ Proyek dibangun mengikuti dokumen *Spesifikasi Build* per fase:
 |---|---|---|
 | 1 | Setup environment, config, benchmark FPS | ✅ selesai |
 | 2 | Dataset & anotasi (tool, pra-anotasi, split, augmentasi) | ✅ tool selesai · ⏳ anotasi manual · `kerutan_dahi` ditunda (memakai aturan landmark, D-031) |
-| 3 | Training YOLOv8, evaluasi, demo detektor | ✅ pipeline selesai · ⏳ training menunggu label final & hardware |
+| 3 | Training YOLOv8, evaluasi, demo detektor | ✅ model final (D-033) · label masih draf (pra-anotasi) |
 | 4 | Analisis & skoring (EAR, PERCLOS, skor, hysteresis, burnout, habit, replay) | ✅ selesai |
 | 5 | Virtual Buddy (12 ekspresi, sprite player, state machine, saran, debug panel) | ✅ selesai |
 | 6 | Database, ringkasan harian, dashboard, ekspor CSV | ✅ selesai |
 | 7 | Integrasi (thread kamera/inferensi, tray, kalibrasi, pengaturan, `src.main`) | ✅ selesai |
-| 8 | Pengujian (benchmark, akurasi event, kondisi, kuesioner, uji kegagalan) | ✅ tool selesai · ⏳ data partisipan |
-| 9 | Aset laporan, kerangka laporan, skenario demo | ✅ selesai · ⏳ video demo & isi Bab IV |
+| 8 | Pengujian (benchmark, akurasi event, kondisi, kuesioner, uji kegagalan) | ✅ selesai · uji pengguna 30 responden lewat versi web (D-034) |
+| 9 | Aset laporan, laporan akhir, artikel jurnal, presentasi | ✅ selesai (`docs/pengumpulan/`) · ⏳ video demo |
 
 **Tanpa model hasil training**, aplikasi sudah jalan penuh: mata, menguap, dan kerutan diambil dari landmark MediaPipe (D-016). Begitu `models/best.pt` ada, detektor YOLO otomatis ikut dipakai.
 
@@ -140,8 +140,14 @@ Hasil ada di `docs/eval/`, dan checklist uji manual ada di [docs/eval/failure_te
 
 ```bash
 .venv/bin/python scripts/make_report_assets.py   # grafik & tabel -> docs/report_assets/
+.venv/bin/python scripts/analyze_user_test.py    # statistik uji pengguna -> docs/eval/uji_pengguna.*, grafik uji_*.png
+node scripts/build_laporan.js                    # laporan akhir (.docx); butuh paket npm docx@9
+node scripts/build_artikel.js                    # artikel jurnal (.docx)
+node scripts/build_ppt.js                        # presentasi (.pptx); butuh paket npm pptxgenjs@3
+osascript scripts/export_pdf.applescript /abs/berkas.docx /abs/berkas.pdf   # PDF lewat Word (atau .pptx lewat PowerPoint)
 ```
 
+- Berkas yang dikumpulkan (laporan, artikel, PPT) beserta panduan submit jurnal dan Turnitin ada di [docs/pengumpulan/](docs/pengumpulan/README.md).
 - Kerangka laporan, keterbatasan, etika, dan skenario demo 5 menit ada di [docs/LAPORAN.md](docs/LAPORAN.md).
 - Video demo direkam sendiri (screen record), tanpa menampilkan wajah orang tanpa izin.
 
@@ -150,7 +156,7 @@ Hasil ada di `docs/eval/`, dan checklist uji manual ada di [docs/eval/failure_te
 ```text
 config.yaml            # satu-satunya tempat ambang, bobot, dan parameter
 requirements.txt       # versi dipin
-docs/                  # DECISIONS, AUDIT_SPEC, ANOTASI, LAPORAN, dataset_report, eval/, report_assets/
+docs/                  # DECISIONS, AUDIT_SPEC, ANOTASI, LAPORAN, dataset_report, eval/, report_assets/, pengumpulan/
 data/samples/          # skenario fitur sintetis untuk replay & test
 data/raw/ annotated/ dataset/   # data gambar (tidak di-commit)
 data/data.yaml         # konfigurasi dataset YOLO (4 kelas)

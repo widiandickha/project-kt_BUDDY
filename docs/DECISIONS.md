@@ -292,6 +292,16 @@ Keputusan yang diambil saat spesifikasi ambigu atau saat kode menyimpang dari sp
 - **Catatan jujur:** label dataset final dibuat ulang oleh pra-anotasi tepat sebelum split dan tidak dikoreksi manual, jadi status labelnya tetap **draf** walau evaluasi aslinya ditandai `final`. `metrics.md` dan `metrics.json` sudah dikoreksi.
 - **Akibat:** model final lebih sering melewatkan mata terpejam (16,9% vs 10,8%), tapi efeknya diredam fusi EAR (D-019). Konfigurasi aplikasi tidak berubah.
 
+### D-034 · Uji pengguna lewat versi web
+- **Keputusan:** penerimaan pengguna diukur lewat versi web (`web/`, GitHub Pages) yang menjalankan `analysis.js`, salinan 1:1 aturan Python dengan parameter dari `config.yaml` (`scripts/export_web.py`). Kesetaraannya dijaga oleh `tests/test_web_parity.py`: level sama 599/599 detik, selisih skor maksimum 0,005 dari pembulatan.
+- **Protokol:** satu sesi tanpa kelompok kontrol, 13–14 Desember 2026. Isian dikeluarkan bila 10 butir SUS dijawab sama atau durasi mencoba < 20 detik (jendela skor butuh 20 detik data). Hasil: 30 isian, 27 dianalisis.
+- **Privasi:** video hanya diproses di browser. Sheet hanya menerima jawaban dan ringkasan angka. Repo hanya menyimpan data anonim berkode R01–R30 (`docs/eval/uji_pengguna_anon.csv`); ekspor mentah yang memuat nama tidak di-commit.
+- **Presisi:** `scripts/analyze_user_test.py` menyimpan nilai p dengan 6 desimal. Sebelumnya dibulatkan 4 desimal lalu dibulatkan lagi saat ditulis, sehingga Wilcoxon p = 0,00654 sempat tertulis 0,006; yang benar 0,007.
+
+### D-035 · Dokumen pengumpulan dibangun dari skrip
+- **Keputusan:** laporan, artikel, dan presentasi dibuat oleh `scripts/build_laporan.js`, `scripts/build_artikel.js`, dan `scripts/build_ppt.js`, yang membaca angka langsung dari `docs/eval/`. PDF diekspor dengan Word/PowerPoint (`scripts/export_pdf.applescript`) supaya daftar isi dan font sama dengan yang dilihat dosen.
+- **Akibat:** isian manual di Word (sampul, nama penulis) tertimpa bila dokumen dibangun ulang, jadi isian itu dikerjakan paling akhir. Panduan ada di `docs/pengumpulan/README.md`.
+
 ## Catatan untuk FASE 2: dataset yang tersedia
 
 Tiga dataset Kaggle yang dimiliki tim:

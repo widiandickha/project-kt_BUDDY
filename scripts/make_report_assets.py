@@ -263,6 +263,14 @@ PENDING = {
     "ux.png": "ux_summary.csv (analyze_questionnaire.py ux)",
 }
 
+# Aset di folder yang sama tetapi tidak dibuat skrip ini (ditulis ke README supaya asalnya jelas).
+OTHER_ASSETS = [
+    "`uji_sus.png`, `uji_butir.png`, `uji_skor_lelah.png`, `uji_perangkat.png` ← `scripts/analyze_user_test.py` (uji pengguna, data anonim)",
+    "`web_architecture_bw.png` ← `scripts/make_web_diagram.py`",
+    "`web_intro.png`, `web_kalibrasi.png`, `web_coba.png`, `web_kuesioner.png`, `web_selesai.png`, `web_tampilan.png` ← tangkapan layar versi web (wajah dikaburkan)",
+    "`architecture_bw.png`, `eye_acc_subgroup.png`, `v1_vs_final.png`, `dashboard_demo.png`, `performance_target.png` ← dipakai sejak laporan dan artikel versi pertama (data: `docs/eval/`)",
+]
+
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point."""
@@ -287,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     pending = [f"- `{k}` ← {v}" for k, v in PENDING.items() if k not in names]
     if pending:
         lines += ["", "## Menunggu data", ""] + pending
+    lines += ["", "## Dari skrip atau sumber lain", ""] + [f"- {x}" for x in OTHER_ASSETS]
     (out / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     for p in made:
         print(p)
