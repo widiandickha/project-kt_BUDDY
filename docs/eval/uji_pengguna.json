@@ -4,54 +4,50 @@
   "2026-12-14"
  ],
  "n_isian": 30,
- "n_analisis": 27,
+ "n_analisis": 28,
  "eksklusi": [
   {
    "kode": "R01",
-   "alasan_eksklusi": "straight-lining dan mencoba < 20 detik"
+   "alasan_eksklusi": "anggota tim"
   },
   {
-   "kode": "R02",
-   "alasan_eksklusi": "straight-lining"
-  },
-  {
-   "kode": "R23",
-   "alasan_eksklusi": "mencoba < 20 detik"
+   "kode": "R21",
+   "alasan_eksklusi": "anggota tim"
   }
  ],
  "sus": {
-  "n": 27,
-  "mean": 74.44,
-  "sd": 13.29,
-  "median": 77.5,
-  "min": 47.5,
+  "n": 28,
+  "mean": 72.68,
+  "sd": 15.0,
+  "median": 76.25,
+  "min": 42.5,
   "max": 92.5,
   "ci95": [
-   69.2,
-   79.7
+   66.9,
+   78.5
   ],
-  "grade": "B",
+  "grade": "B-",
   "adjektiva": "Good",
-  "alpha": 0.868,
+  "alpha": 0.86,
   "di_atas_68": 20,
   "di_atas_70": 19,
   "50_70": 7,
-  "di_bawah_50": 1,
+  "di_bawah_50": 2,
   "uji_t_vs_68": {
-   "t": 2.52,
-   "p": 0.01822
+   "t": 1.65,
+   "p": 0.110414
   },
   "butir": {
    "sus_1": 3.93,
-   "sus_2": 2.26,
-   "sus_3": 4.22,
-   "sus_4": 2.22,
+   "sus_2": 2.36,
+   "sus_3": 4.18,
+   "sus_4": 2.32,
    "sus_5": 3.96,
-   "sus_6": 2.07,
+   "sus_6": 2.21,
    "sus_7": 3.96,
-   "sus_8": 1.93,
-   "sus_9": 4.26,
-   "sus_10": 2.07
+   "sus_8": 2.07,
+   "sus_9": 4.25,
+   "sus_10": 2.25
   }
  },
  "sus_semua": {
@@ -67,41 +63,73 @@
   ],
   "grade": "C+"
  },
+ "sensitivitas": {
+  "tanpa_straight_lining": {
+   "n": 27,
+   "mean": 73.52,
+   "sd": 14.6,
+   "median": 77.5,
+   "min": 42.5,
+   "max": 92.5,
+   "ci95": [
+    67.7,
+    79.3
+   ],
+   "kode": [
+    "R02"
+   ]
+  },
+  "tanpa_mencoba_singkat": {
+   "n": 27,
+   "mean": 73.8,
+   "sd": 14.05,
+   "median": 77.5,
+   "min": 47.5,
+   "max": 92.5,
+   "ci95": [
+    68.2,
+    79.4
+   ],
+   "kode": [
+    "R23"
+   ]
+  }
+ },
  "sus_laptop": {
   "n": 18,
-  "mean": 77.5,
-  "sd": 9.51,
+  "mean": 76.11,
+  "sd": 12.43,
   "median": 80.0,
-  "min": 47.5,
+  "min": 42.5,
   "max": 90.0,
   "ci95": [
-   72.8,
-   82.2
+   69.9,
+   82.3
   ]
  },
  "sus_hp": {
-  "n": 9,
-  "mean": 68.33,
-  "sd": 17.85,
-  "median": 60.0,
+  "n": 10,
+  "mean": 66.5,
+  "sd": 17.8,
+  "median": 57.5,
   "min": 50.0,
   "max": 92.5,
   "ci95": [
-   54.6,
-   82.1
+   53.8,
+   79.2
   ]
  },
- "sus_laptop_vs_hp_p": 0.366083,
+ "sus_laptop_vs_hp_p": 0.347959,
  "sus_kacamata": {
-  "Tidak": 75.4,
-  "Ya": 73.5
+  "Tidak": 73.7,
+  "Ya": 71.5
  },
  "butir_tambahan": {
   "kesesuaian_level": {
-   "n": 27,
-   "mean": 3.63,
-   "sd": 0.88,
-   "median": 4.0,
+   "n": 28,
+   "mean": 3.64,
+   "sd": 0.91,
+   "median": 3.5,
    "min": 2.0,
    "max": 5.0,
    "ci95": [
@@ -109,12 +137,12 @@
     4.0
    ],
    "teks": "Level yang ditampilkan sesuai yang saya rasakan",
-   "setuju_pct": 52,
+   "setuju_pct": 50,
    "tidak_setuju_pct": 7
   },
   "respons_deteksi": {
-   "n": 27,
-   "mean": 4.19,
+   "n": 28,
+   "mean": 4.21,
    "sd": 0.74,
    "median": 4.0,
    "min": 3.0,
@@ -124,13 +152,13 @@
     4.5
    ],
    "teks": "Aplikasi bereaksi tepat saat pejam, menguap, pegang dahi",
-   "setuju_pct": 81,
+   "setuju_pct": 82,
    "tidak_setuju_pct": 0
   },
   "kejelasan_saran": {
-   "n": 27,
-   "mean": 4.33,
-   "sd": 0.62,
+   "n": 28,
+   "mean": 4.32,
+   "sd": 0.67,
    "median": 4.0,
    "min": 3.0,
    "max": 5.0,
@@ -139,13 +167,13 @@
     4.6
    ],
    "teks": "Saran Buddy jelas dan mudah dipahami",
-   "setuju_pct": 93,
+   "setuju_pct": 89,
    "tidak_setuju_pct": 0
   },
   "kepercayaan_saran": {
-   "n": 27,
+   "n": 28,
    "mean": 3.93,
-   "sd": 0.68,
+   "sd": 0.72,
    "median": 4.0,
    "min": 3.0,
    "max": 5.0,
@@ -154,43 +182,43 @@
     4.2
    ],
    "teks": "Saran Buddy sesuai kondisi saya saat itu",
-   "setuju_pct": 74,
+   "setuju_pct": 71,
    "tidak_setuju_pct": 0
   },
   "gangguan": {
-   "n": 27,
-   "mean": 1.67,
-   "sd": 0.78,
+   "n": 28,
+   "mean": 1.75,
+   "sd": 0.93,
    "median": 2.0,
    "min": 1.0,
-   "max": 4.0,
+   "max": 5.0,
    "ci95": [
     1.4,
-    2.0
+    2.1
    ],
    "teks": "Buddy dan sarannya mengganggu pekerjaan (butir negatif)",
    "setuju_pct": 4,
-   "tidak_setuju_pct": 89
+   "tidak_setuju_pct": 86
   },
   "kelucuan": {
-   "n": 27,
-   "mean": 4.41,
-   "sd": 0.57,
+   "n": 28,
+   "mean": 4.36,
+   "sd": 0.62,
    "median": 4.0,
    "min": 3.0,
    "max": 5.0,
    "ci95": [
-    4.2,
+    4.1,
     4.6
    ],
    "teks": "Buddy menyenangkan dan membuat saya memperhatikan saran",
-   "setuju_pct": 96,
+   "setuju_pct": 93,
    "tidak_setuju_pct": 0
   },
   "rasa_aman_privasi": {
-   "n": 27,
-   "mean": 4.15,
-   "sd": 0.6,
+   "n": 28,
+   "mean": 4.18,
+   "sd": 0.61,
    "median": 4.0,
    "min": 3.0,
    "max": 5.0,
@@ -203,9 +231,9 @@
    "tidak_setuju_pct": 0
   },
   "ingin_memakai_lagi": {
-   "n": 27,
+   "n": 28,
    "mean": 4.11,
-   "sd": 0.7,
+   "sd": 0.74,
    "median": 4.0,
    "min": 3.0,
    "max": 5.0,
@@ -214,54 +242,59 @@
     4.4
    ],
    "teks": "Saya mau memakai aplikasi ini saat belajar/bekerja",
-   "setuju_pct": 81,
+   "setuju_pct": 79,
    "tidak_setuju_pct": 0
   }
  },
  "demografi": {
   "jenis_kelamin": {
    "Laki-laki": 16,
-   "Perempuan": 11
+   "Perempuan": 12
   },
   "status": {
-   "Mahasiswa": 25,
+   "Mahasiswa": 26,
    "Pekerja": 2
   },
   "kacamata": {
-   "Tidak": 14,
+   "Tidak": 15,
    "Ya": 13
   },
   "jam_laptop": {
    "4–6 jam": 9,
-   "6–8 jam": 9,
-   "> 8 jam": 6,
-   "2–4 jam": 2,
+   "6–8 jam": 8,
+   "> 8 jam": 7,
+   "2–4 jam": 3,
    "< 2 jam": 1
   },
   "perangkat": {
    "Windows": 14,
-   "iPhone": 5,
+   "iPhone": 6,
    "Android": 4,
    "macOS": 4
   }
  },
  "usia": {
-  "n": 27,
-  "mean": 20.56,
-  "sd": 2.56,
+  "n": 28,
+  "mean": 20.46,
+  "sd": 2.55,
   "median": 20.0,
   "min": 19.0,
   "max": 30.0,
   "ci95": [
    19.5,
-   21.6
+   21.5
   ]
  },
  "kalibrasi_ok": {
   "ya": 25,
-  "tidak": 2
+  "tidak": 3
  },
  "kalibrasi_gagal": [
+  {
+   "kode": "R02",
+   "kacamata": "Tidak",
+   "perangkat": "iPhone"
+  },
   {
    "kode": "R10",
    "kacamata": "Ya",
@@ -275,95 +308,95 @@
  ],
  "ear_terbuka_kacamata": {
   "Tidak": 0.297,
-  "Ya": 0.235
+  "Ya": 0.238
  },
  "durasi_demo": {
-  "n": 27,
-  "mean": 130.56,
-  "sd": 67.57,
-  "median": 136.0,
-  "min": 22.0,
+  "n": 28,
+  "mean": 121.64,
+  "sd": 69.32,
+  "median": 125.5,
+  "min": 6.0,
   "max": 276.0,
   "ci95": [
-   103.8,
-   157.3
+   94.8,
+   148.5
   ]
  },
  "fps_laptop": {
   "n": 18,
-  "mean": 17.66,
-  "sd": 6.08,
+  "mean": 17.27,
+  "sd": 6.75,
   "median": 18.02,
   "min": 2.98,
   "max": 26.3,
   "ci95": [
-   14.6,
-   20.7
+   13.9,
+   20.6
   ]
  },
  "fps_hp": {
-  "n": 9,
-  "mean": 7.27,
-  "sd": 1.43,
-  "median": 7.65,
+  "n": 10,
+  "mean": 7.5,
+  "sd": 1.53,
+  "median": 7.92,
   "min": 5.12,
-  "max": 9.14,
+  "max": 9.54,
   "ci95": [
-   6.2,
-   8.4
+   6.4,
+   8.6
   ]
  },
  "fps_di_bawah_10": {
-  "laptop": 2,
-  "hp": 9
+  "laptop": 3,
+  "hp": 10
  },
  "n_laptop": 18,
- "n_hp": 9,
+ "n_hp": 10,
  "deteksi": {
   "pejam": {
-   "semua": 23,
+   "semua": 24,
    "laptop": 15,
-   "hp": 8
+   "hp": 9
   },
   "menguap": {
    "semua": 19,
-   "laptop": 14,
-   "hp": 5
+   "laptop": 13,
+   "hp": 6
   },
   "dahi": {
-   "semua": 13,
+   "semua": 14,
    "laptop": 10,
-   "hp": 3
+   "hp": 4
   }
  },
- "deteksi_ketiganya": 10,
+ "deteksi_ketiganya": 11,
  "skor_rata": {
   "n": 27,
-  "mean": 33.53,
-  "sd": 12.21,
-  "median": 32.98,
+  "mean": 34.5,
+  "sd": 12.5,
+  "median": 33.38,
   "min": 14.43,
   "max": 62.1,
   "ci95": [
-   28.7,
-   38.4
+   29.5,
+   39.4
   ]
  },
  "skor_maks": {
   "n": 27,
-  "mean": 48.81,
-  "sd": 15.86,
+  "mean": 49.03,
+  "sd": 15.94,
   "median": 48.93,
   "min": 23.85,
   "max": 76.46,
   "ci95": [
-   42.5,
-   55.1
+   42.7,
+   55.3
   ]
  },
  "kedip_per_menit": {
   "n": 27,
-  "mean": 11.27,
+  "mean": 11.28,
   "sd": 4.21,
   "median": 11.84,
   "min": 4.24,
@@ -375,7 +408,7 @@
  },
  "level_akhir": {
   "rendah": 18,
-  "sedang": 9
+  "sedang": 10
  },
  "pernah_sedang_atau_tinggi": 18,
  "pernah_tinggi": 5,
@@ -385,126 +418,126 @@
   "peserta": 21
  },
  "elus_buddy": {
-  "n": 27,
-  "mean": 2.93,
-  "sd": 3.51,
-  "median": 2.0,
+  "n": 28,
+  "mean": 2.46,
+  "sd": 2.99,
+  "median": 1.5,
   "min": 0.0,
-  "max": 12.0,
+  "max": 9.0,
   "ci95": [
-   1.5,
-   4.3
+   1.3,
+   3.6
   ],
   "pernah": 17
  },
  "lelah_sebelum": {
-  "n": 27,
-  "mean": 3.19,
-  "sd": 1.18,
-  "median": 3.0,
+  "n": 28,
+  "mean": 3.32,
+  "sd": 1.12,
+  "median": 3.5,
   "min": 1.0,
   "max": 5.0,
   "ci95": [
-   2.7,
-   3.7
+   2.9,
+   3.8
   ],
   "sebaran": {
-   "1": 2,
+   "1": 1,
    "2": 7,
-   "3": 5,
+   "3": 6,
    "4": 10,
-   "5": 3
+   "5": 4
   }
  },
  "lelah_sesudah": {
-  "n": 27,
-  "mean": 2.59,
-  "sd": 1.15,
+  "n": 28,
+  "mean": 2.71,
+  "sd": 1.21,
   "median": 2.0,
   "min": 1.0,
   "max": 5.0,
   "ci95": [
-   2.1,
-   3.0
+   2.2,
+   3.2
   ],
   "sebaran": {
    "1": 4,
-   "2": 12,
-   "3": 3,
+   "2": 11,
+   "3": 4,
    "4": 7,
-   "5": 1
+   "5": 2
   }
  },
  "lelah_wilcoxon": {
-  "W": 11.0,
-  "p": 0.006538,
-  "turun": 12,
+  "W": 16.5,
+  "p": 0.01113,
+  "turun": 13,
   "sama": 13,
   "naik": 2
  },
  "korelasi": {
   "skor_rata~lelah_sebelum": {
-   "rho": 0.76,
-   "p": 4e-06,
-   "pearson_r": 0.73,
-   "pearson_p": 1.3e-05,
+   "rho": 0.71,
+   "p": 3.7e-05,
+   "pearson_r": 0.7,
+   "pearson_p": 4.5e-05,
    "n": 27
   },
   "skor_maks~lelah_sebelum": {
-   "rho": 0.51,
-   "p": 0.006335,
-   "pearson_r": 0.53,
-   "pearson_p": 0.004743,
+   "rho": 0.55,
+   "p": 0.002705,
+   "pearson_r": 0.57,
+   "pearson_p": 0.001839,
    "n": 27
   },
   "perclos_rata~lelah_sebelum": {
-   "rho": 0.71,
-   "p": 3.9e-05,
-   "pearson_r": 0.63,
-   "pearson_p": 0.000482,
+   "rho": 0.72,
+   "p": 2.7e-05,
+   "pearson_r": 0.65,
+   "pearson_p": 0.000213,
    "n": 27
   },
   "skor_rata~lelah_sesudah": {
-   "rho": 0.56,
-   "p": 0.002221,
-   "pearson_r": 0.52,
-   "pearson_p": 0.00551,
+   "rho": 0.59,
+   "p": 0.001075,
+   "pearson_r": 0.56,
+   "pearson_p": 0.00262,
    "n": 27
   },
   "skor_rata~kesesuaian_level": {
-   "rho": -0.11,
-   "p": 0.572685,
-   "pearson_r": -0.03,
-   "pearson_p": 0.894567,
+   "rho": 0.01,
+   "p": 0.966896,
+   "pearson_r": 0.06,
+   "pearson_p": 0.761218,
    "n": 27
   },
   "jam_laptop_n~lelah_sebelum": {
-   "rho": 0.0,
-   "p": 0.990175,
-   "pearson_r": 0.03,
-   "pearson_p": 0.894976,
-   "n": 27
+   "rho": 0.14,
+   "p": 0.481556,
+   "pearson_r": 0.14,
+   "pearson_p": 0.490613,
+   "n": 28
   },
   "durasi_demo_detik~skor_maks": {
    "rho": 0.31,
-   "p": 0.111682,
-   "pearson_r": 0.29,
-   "pearson_p": 0.139046,
+   "p": 0.119993,
+   "pearson_r": 0.27,
+   "pearson_p": 0.169784,
    "n": 27
   },
   "sus_skor~ingin_memakai_lagi": {
-   "rho": 0.53,
-   "p": 0.004761,
-   "pearson_r": 0.59,
-   "pearson_p": 0.001275,
-   "n": 27
+   "rho": 0.46,
+   "p": 0.012968,
+   "pearson_r": 0.52,
+   "pearson_p": 0.004817,
+   "n": 28
   },
   "sus_skor~kelucuan": {
-   "rho": 0.19,
-   "p": 0.349099,
-   "pearson_r": 0.27,
-   "pearson_p": 0.171419,
-   "n": 27
+   "rho": 0.24,
+   "p": 0.219784,
+   "pearson_r": 0.34,
+   "pearson_p": 0.076165,
+   "n": 28
   }
  },
  "komentar": [

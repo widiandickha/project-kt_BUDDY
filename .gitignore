@@ -37,3 +37,7 @@ logs/
 .vscode/
 data/settings.yaml
 logs/*.log
+
+# Naskah jurnal dan data penulis: jangan dipublikasikan selama review (double-blind)
+docs/Lontar_Stress_Buddy_draft*.docx
+docs/pengumpulan/*_lokal.md

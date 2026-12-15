@@ -383,7 +383,7 @@ pres.addSection({ title: 'Pembuka' }); secNow = 'Pembuka';
 {
   const D = U.demografi;
   const s = slide('Uji pengguna', 'Hasil uji pengguna', 'Siapa yang mencoba Stress Buddy',
-    `Uji dilakukan jarak jauh pada 13 dan 14 Desember 2026. Responden membuka tautan di perangkat masing-masing dan melewati empat langkah: persetujuan dan data diri, kalibrasi 20 detik, coba bebas, lalu kuesioner. Dari ${U.n_isian} isian, tiga dikeluarkan karena menjawab SUS sama semua atau mencoba kurang dari 20 detik, sehingga ${U.n_analisis} isian dianalisis. Sebagian besar mahasiswa, hampir setengahnya berkacamata, dan dua pertiga mencoba dari laptop. Median lama mencoba sekitar dua menit.`);
+    `Uji dilakukan jarak jauh pada 13 dan 14 Desember 2026. Responden membuka tautan di perangkat masing-masing dan melewati empat langkah: persetujuan dan data diri, kalibrasi 20 detik, coba bebas, lalu kuesioner. Dari ${U.n_isian} isian, dua dikeluarkan karena berasal dari anggota tim kami sendiri, sehingga ${U.n_analisis} isian dianalisis. Sebagian besar mahasiswa, hampir setengahnya berkacamata, dan dua pertiga mencoba dari laptop. Median lama mencoba sekitar dua menit.`);
   const steps = ['Persetujuan & data diri', 'Kalibrasi 20 detik', 'Coba bebas', 'Kuesioner 20 butir'];
   const w = 2.75, gap = 0.38;
   steps.forEach((t, i) => {
@@ -396,13 +396,13 @@ pres.addSection({ title: 'Pembuka' }); secNow = 'Pembuka';
   card(s, X0, 2.95, 3.6, 3.45, 'white');
   T(s, String(U.n_isian), { x: X0 + 0.3, y: 3.1, w: 1.4, h: 0.8, fontSize: 40, fontFace: HEAD, color: C.accent6 });
   T(s, 'isian masuk', { x: X0 + 1.45, y: 3.1, w: 1.9, h: 0.8, fontSize: 14, color: C.accent6, valign: 'middle' });
-  T(s, '− 3 dikeluarkan', { x: X0 + 0.3, y: 3.95, w: 3.0, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
-  T(s, 'jawaban SUS sama semua (2) atau mencoba < 20 detik (2); satu isian memenuhi keduanya', { x: X0 + 0.3, y: 4.33, w: 3.05, h: 0.95, fontSize: 12, color: C.accent6 });
+  T(s, '− 2 dikeluarkan', { x: X0 + 0.3, y: 3.95, w: 3.0, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
+  T(s, 'isian anggota tim pengembang, bukan responden independen', { x: X0 + 0.3, y: 4.33, w: 3.05, h: 0.95, fontSize: 12, color: C.accent6 });
   T(s, String(U.n_analisis), { x: X0 + 0.3, y: 5.3, w: 1.4, h: 0.85, fontSize: 44, fontFace: HEAD, color: C.text2 });
   T(s, 'isian dianalisis', { x: X0 + 1.45, y: 5.3, w: 1.9, h: 0.85, fontSize: 14, bold: true, valign: 'middle' });
   const tiles = [
     [`${D.status.Mahasiswa} · ${D.status.Pekerja}`, 'mahasiswa · pekerja'], [`${D.jenis_kelamin['Laki-laki']} · ${D.jenis_kelamin.Perempuan}`, 'laki-laki · perempuan'], [`${U.usia.min}–${U.usia.max}`, `tahun usia (rata-rata ${n(U.usia.mean)})`],
-    [String(D.kacamata.Ya), 'responden berkacamata'], [`${U.n_laptop} · ${U.n_hp}`, 'mencoba dari laptop · HP'], [`${U.durasi_demo.median} dtk`, 'median lama mencoba'],
+    [String(D.kacamata.Ya), 'responden berkacamata'], [`${U.n_laptop} · ${U.n_hp}`, 'mencoba dari laptop · HP'], [`${Math.round(U.durasi_demo.median)} dtk`, 'median lama mencoba'],
   ];
   const tx = X0 + 3.9, tw = (12.733 - tx - 0.5) / 3;
   tiles.forEach(([a, b], i) => {
@@ -413,14 +413,14 @@ pres.addSection({ title: 'Pembuka' }); secNow = 'Pembuka';
 
 // ================================================================= 13 SUS
 {
-  const s = slide('Uji pengguna', 'Hasil uji pengguna', `Skor SUS ${n(S.mean)}: nilai ${S.grade}, di atas rata-rata`,
-    `Skor System Usability Scale rata-rata ${n(S.mean)} dari ${S.n} responden. Pada skala Sauro dan Lewis ini nilai ${S.grade}, dengan kata sifat Good, dan lebih tinggi dari rata-rata acuan 68 secara signifikan. Konsistensi jawaban tinggi, Cronbach alfa ${n(S.alpha, 2)}. Grafik menunjukkan ${susBin.A + susBin.B} dari ${S.n} responden memberi skor setara B atau A. Skor di laptop lebih tinggi daripada di HP, tetapi perbedaannya tidak signifikan. Kalau tiga isian yang dikeluarkan tetap dihitung, rata-ratanya ${n(U.sus_semua.mean)}, masih di atas 68.`);
+  const s = slide('Uji pengguna', 'Hasil uji pengguna', `Skor SUS ${n(S.mean)}: nilai ${S.grade}`,
+    `Skor System Usability Scale rata-rata ${n(S.mean)} dari ${S.n} responden. Pada skala Sauro dan Lewis ini nilai ${S.grade}, dengan kata sifat Good. Angka ini di atas acuan 68, tetapi selisihnya belum signifikan. Konsistensi jawaban tinggi, Cronbach alfa ${n(S.alpha, 2)}. Grafik menunjukkan ${susBin.A + susBin.B} dari ${S.n} responden memberi skor setara B atau A. Skor di laptop lebih tinggi daripada di HP, tetapi perbedaannya tidak signifikan. Kalau isian anggota tim ikut dihitung, rata-ratanya ${n(U.sus_semua.mean)}. Mengeluarkan jawaban yang asal tidak menurunkan rata-rata.`);
   card(s, X0, 1.8, 4.3, 5.0, 'peach');
   T(s, n(S.mean), { x: X0 + 0.35, y: 1.95, w: 3.6, h: 1.3, fontSize: 72, fontFace: HEAD, color: C.text2, valign: 'middle' });
   T(s, `rata-rata SUS (n = ${S.n})`, { x: X0 + 0.35, y: 3.25, w: 3.6, h: 0.35, fontSize: 15 });
   bullets(s, [
     `Nilai ${S.grade} (Good) · IK 95% ${n(S.ci95[0])}–${n(S.ci95[1])}`,
-    `Di atas acuan 68 (t = ${n(S.uji_t_vs_68.t, 2)}; p = ${n(S.uji_t_vs_68.p, 3)})`,
+    `Vs acuan 68: belum signifikan (t = ${n(S.uji_t_vs_68.t, 2)}; p = ${n(S.uji_t_vs_68.p, 3)})`,
     `Cronbach α = ${n(S.alpha, 2)}`,
     `Laptop ${n(U.sus_laptop.mean)} vs HP ${n(U.sus_hp.mean)} (p = ${n(U.sus_laptop_vs_hp_p, 3)}, tidak signifikan)`,
   ], { x: X0 + 0.35, y: 3.8, w: 3.65, h: 2.0, fontSize: 14 });
@@ -503,13 +503,13 @@ pres.addSection({ title: 'Pembuka' }); secNow = 'Pembuka';
   card(s, X0, 5.35, WC, 1.45, 'white');
   T(s, 'Keterbatasan', { x: X0 + 0.3, y: 5.47, w: 3, h: 0.35, fontSize: 16, fontFace: HEAD });
   bullets(s, ['Label dataset masih hasil pra-anotasi otomatis', 'Kacamata: akurasi −9,5 poin, 2 kalibrasi gagal', 'Level lambat berubah, terasa kurang sesuai di sesi singkat'], { x: X0 + 0.3, y: 5.85, w: 5.8, h: 0.95, fontSize: 13, paraSpaceAfter: 2 });
-  bullets(s, ['HP belum mencapai 10 FPS', 'Uji pengguna: 27 orang, satu sesi, tanpa kontrol', 'Bukan alat diagnosis medis'], { x: X0 + 6.35, y: 5.85, w: 5.6, h: 0.95, fontSize: 13 });
+  bullets(s, ['HP belum mencapai 10 FPS', `Uji pengguna: ${U.n_analisis} orang, satu sesi, tanpa kontrol`, 'Bukan alat diagnosis medis'], { x: X0 + 6.35, y: 5.85, w: 5.6, h: 0.95, fontSize: 13 });
 }
 
 // ================================================================= 18 kesimpulan
 {
   const s = slide('Penutup', 'Kesimpulan, saran, dan demonstrasi', 'Kesimpulan dan langkah selanjutnya',
-    'Kesimpulannya: detektor mencapai mAP50 0,956 dan model final signifikan lebih akurat dari model awal; aplikasi memenuhi target real-time; versi web terbukti setara; dan uji pengguna memberi SUS 74,4 dengan Buddy yang disukai serta skor yang sejalan dengan rasa lelah. Langkah selanjutnya: mengoreksi label dan menambah data kacamata, studi lapangan beberapa hari dengan aplikasi desktop, membuat level lebih mudah dipahami di awal sesi, dan mode ringan untuk HP. Setelah ini kami tunjukkan demo langsung.');
+    'Kesimpulannya: detektor mencapai mAP50 0,956 dan model final signifikan lebih akurat dari model awal; aplikasi memenuhi target real-time; versi web terbukti setara; dan uji pengguna memberi SUS 72,7 dengan Buddy yang disukai serta skor yang sejalan dengan rasa lelah. Langkah selanjutnya: mengoreksi label dan menambah data kacamata, studi lapangan beberapa hari dengan aplikasi desktop, membuat level lebih mudah dipahami di awal sesi, dan mode ringan untuk HP. Setelah ini kami tunjukkan demo langsung.');
   const y = 1.8, h = 5.0;
   card(s, X0, y, 4.55, h, 'white');
   HD(s, 'Kesimpulan', { x: X0 + 0.3, y: y + 0.25, w: 4 });

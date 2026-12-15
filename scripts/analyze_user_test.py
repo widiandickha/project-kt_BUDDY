@@ -10,7 +10,8 @@ Keluaran:
   docs/eval/uji_pengguna.json  semua angka yang dikutip laporan, artikel, dan slide
   <out>/uji_sus.png, uji_butir.png, uji_skor_lelah.png, uji_perangkat.png
 
-Kriteria eksklusi (ditetapkan sebelum melihat skor SUS tiap orang):
+Kriteria eksklusi: hanya isian anggota tim pengembang (TIM), karena mereka bukan responden independen.
+Isian berkualitas rendah tetap dianalisis; pengaruhnya dilaporkan sebagai analisis sensitivitas:
   - straight-lining: 10 butir SUS dijawab dengan angka yang sama, termasuk butir negatif;
   - durasi mencoba < 20 detik, sehingga skor stres belum sempat muncul (min_window_sec).
 Hasil dengan seluruh isian tetap dilaporkan sebagai pembanding.
@@ -90,6 +91,9 @@ def spearman(df: pd.DataFrame, a: str, b: str) -> dict:
     return {"rho": round(rho, 2), "p": round(p, 6), "pearson_r": round(r, 2), "pearson_p": round(pr, 6), "n": len(x)}
 
 
+TIM = ("R01", "R21")  # isian anggota tim pengembang (dicocokkan dari Sheet asli, nama tidak disimpan di CSV)
+
+
 def analyse(csv: Path) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     d = pd.read_csv(csv)
     d["sus_hitung"] = d.apply(sus_score, axis=1)
@@ -97,8 +101,7 @@ def analyse(csv: Path) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
         raise SystemExit("sus_skor di Sheet tidak cocok dengan rumus SUS")
     d["straight"] = d[SUS].nunique(axis=1) == 1
     d["singkat"] = d["durasi_demo_detik"] < 20
-    d["alasan_eksklusi"] = np.select([d.straight & d.singkat, d.straight, d.singkat],
-                                     ["straight-lining dan mencoba < 20 detik", "straight-lining", "mencoba < 20 detik"], "")
+    d["alasan_eksklusi"] = np.where(d.kode.isin(TIM), "anggota tim", "")
     d["hp"] = d["perangkat"].isin(["iPhone", "Android"])
     d["jam_laptop_n"] = d["jam_laptop"].map(JAM)
     c = d[d.alasan_eksklusi == ""].copy()
@@ -121,6 +124,10 @@ def analyse(csv: Path) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
                                 "p": round(stats.ttest_1samp(sus_c, 68).pvalue, 6)},
                 "butir": {k: round(v, 2) for k, v in c[SUS].mean().items()}},
         "sus_semua": {**describe(d["sus_skor"]), "grade": grade(d["sus_skor"].mean())},
+        "sensitivitas": {
+            "tanpa_straight_lining": {**describe(c.loc[~c.straight, "sus_skor"]), "kode": list(c.loc[c.straight, "kode"])},
+            "tanpa_mencoba_singkat": {**describe(c.loc[~c.singkat, "sus_skor"]), "kode": list(c.loc[c.singkat, "kode"])},
+        },
         "sus_laptop": describe(c.loc[~c.hp, "sus_skor"]),
         "sus_hp": describe(c.loc[c.hp, "sus_skor"]),
         "sus_laptop_vs_hp_p": round(stats.mannwhitneyu(c.loc[~c.hp, "sus_skor"], c.loc[c.hp, "sus_skor"]).pvalue, 6),
@@ -299,6 +306,11 @@ def markdown(res: dict, d: pd.DataFrame, c: pd.DataFrame) -> str:
         "",
         f"- Isian masuk: {res['n_isian']}; dianalisis: {res['n_analisis']}.",
         "- Dikeluarkan: " + "; ".join(f"{e['kode']} ({e['alasan_eksklusi']})" for e in res["eksklusi"]) + ".",
+        "- Sensitivitas SUS: tanpa straight-lining ("
+        + ", ".join(res["sensitivitas"]["tanpa_straight_lining"]["kode"]) + f") {fmt(res['sensitivitas']['tanpa_straight_lining']['mean'])}"
+        f" (n = {res['sensitivitas']['tanpa_straight_lining']['n']}); tanpa yang mencoba < 20 detik ("
+        + ", ".join(res["sensitivitas"]["tanpa_mencoba_singkat"]["kode"]) + f") {fmt(res['sensitivitas']['tanpa_mencoba_singkat']['mean'])}"
+        f" (n = {res['sensitivitas']['tanpa_mencoba_singkat']['n']}).",
         "",
         "## SUS",
         "",

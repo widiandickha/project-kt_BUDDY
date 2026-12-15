@@ -64,13 +64,13 @@ Catatan: laporan, artikel, dan PPT dibuat ulang dari skrip (`scripts/build_lapor
 |---|---|
 | Detektor final (subjek uji nthu-002, label pra-anotasi) | mAP50 0,956 |
 | Akurasi keputusan mata v1 → final (1.510 frame) | 0,832 → 0,877; McNemar χ² = 27,4, p < 0,001 |
-| Kinerja desktop (Mac M4) | 10,8–11,1 FPS, latensi saran 0,75 detik, CPU 36% |
+| Kinerja desktop (Mac M4) | 10,8–11,1 FPS, CPU 36% (MPS); jeda saran diperkirakan ±0,75 detik (estimasi, bukan pengukuran langsung) |
 | Uji otomatis | 216 lulus (termasuk 3 uji kesetaraan web) |
 | Kesetaraan web vs Python | level sama 599/599 detik, selisih skor maks 0,005 |
-| Uji pengguna | 30 isian, 27 dianalisis, 13–14 Desember 2026 |
-| SUS | 74,4 (SD 13,3; IK 95% 69,2–79,7), nilai B; α = 0,87 |
-| Skor sesi vs rasa lelah | Spearman ρ = 0,76 (p < 0,001) |
-| Level sesuai perasaan | 52% setuju (butir terlemah) |
-| FPS versi web | laptop 17,7; HP 7,3 |
+| Uji pengguna | 30 isian, 2 anggota tim dikeluarkan, 28 dianalisis, 13–14 Desember 2026 |
+| SUS | 72,7 (SD 15,0; IK 95% 66,9–78,5; median 76,3); α = 0,86; 20 dari 28 ≥ 68 |
+| Skor sesi vs rasa lelah | Spearman ρ = 0,71 (IK 95% bootstrap 0,43–0,86; p < 0,001; n = 27 sesi dengan skor), eksploratif |
+| Level sesuai perasaan | 14 dari 28 (50%) setuju, rata-rata 3,64 (butir terlemah) |
+| FPS versi web | laptop 17,3 (n = 18); HP 7,5 (n = 10) |
 
-Rincian lengkap ada di `docs/eval/uji_pengguna.md`, dan angkanya dihitung ulang oleh `scripts/analyze_user_test.py`.
+Angka uji pengguna di atas mengikuti naskah `docs/Lontar_Stress_Buddy_draft.docx` (28 responden). `docs/eval/uji_pengguna.md` dan `scripts/analyze_user_test.py` masih memakai aturan lama (27 responden) dan perlu disamakan.

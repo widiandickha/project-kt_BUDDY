@@ -1,115 +1,101 @@
 # Metadata untuk formulir submit jurnal
 
-Salin bagian di bawah ke formulir OJS jurnal tujuan. Teks diambil dari `docs/Artikel_Jurnal_Stress_Buddy.docx`; kalau artikel diubah, salin ulang dari artikelnya.
+Salin bagian di bawah ke formulir OJS Lontar Komputer. Teks diambil dari `docs/Lontar_Stress_Buddy_draft.docx` (Inggris) dan `docs/Lontar_Stress_Buddy_draft_ID.docx` (Indonesia). Kalau naskah diubah, salin ulang dari naskahnya.
 
-## Judul (Indonesia)
-
-Pemantauan Indikator Visual Kelelahan Pengguna Komputer secara Real-Time melalui Fusi YOLOv8 dan Landmark Wajah dengan Umpan Balik Virtual Buddy yang Menjaga Privasi
+Data studi pengguna: 30 isian, 2 anggota tim dikeluarkan, dianalisis 28.
 
 ## Judul (Inggris)
 
-Real-Time Monitoring of Visual Fatigue Indicators in Computer Users through YOLOv8 and Facial Landmark Fusion with Privacy-Preserving Virtual Buddy Feedback
+Privacy-Preserving Webcam Monitoring of Visual Fatigue Indicators with Virtual Buddy
+
+## Judul (Indonesia)
+
+Pemantauan Indikator Kelelahan Visual Berbasis Webcam yang Menjaga Privasi dengan Virtual Buddy
 
 ## Penulis dan afiliasi
 
-Isi nama, urutan, dan email sesuai kesepakatan tim (di artikel masih tertulis `[Nama Penulis 1–3]`).
-
-| Urutan | Nama | Afiliasi | Email |
-|---|---|---|---|
-| 1 | … | Program Studi Teknologi Informasi, Fakultas Teknik, Universitas Udayana, Bali, Indonesia | … |
-| 2 | … | Program Studi Teknologi Informasi, Fakultas Teknik, Universitas Udayana, Bali, Indonesia | … |
-| 3 (korespondensi) | … | Program Studi Teknologi Informasi, Fakultas Teknik, Universitas Udayana, Bali, Indonesia | … |
-
-## Abstrak
-
-Penggunaan komputer dalam waktu lama memunculkan tanda kelelahan yang dapat diamati secara visual, seperti mata terpejam lebih lama, frekuensi kedip abnormal, dan menguap. Sebagian besar penelitian deteksi kantuk berbasis visi komputer berfokus pada pengemudi, sedangkan sistem untuk pekerja komputer umumnya bergantung pada sensor tambahan atau pemrosesan di server. Penelitian ini mengusulkan Stress Buddy, sistem yang memantau indikator visual kelelahan melalui webcam dan berjalan sepenuhnya di perangkat pengguna tanpa menyimpan frame video. Sistem memadukan detektor YOLOv8n tiga kelas, landmark wajah MediaPipe, dan YOLOv8n-pose; lima indikator digabung menjadi skor 0–100 yang distabilkan dengan exponential moving average dan hysteresis, lalu disampaikan melalui karakter Virtual Buddy dengan pengendali frekuensi saran. Terhadap label hasil pra-anotasi otomatis, detektor mencapai mAP50 0,956 pada subjek uji yang tidak dilatih, dan akurasi keputusan mata per frame meningkat dari 0,832 menjadi 0,877 dibandingkan model awal (uji McNemar p < 0,001). Sistem berjalan pada 10,8–11,1 FPS dengan latensi umpan balik rata-rata 0,75 detik. Logika analisis juga dipindahkan ke versi web yang terbukti setara dengan versi Python, lalu dicoba oleh 30 responden. Dari 27 isian valid, skor System Usability Scale mencapai 74,4 (IK 95% 69,2–79,7), di atas rata-rata acuan 68; 89% responden menilai Buddy tidak mengganggu, dan skor rata-rata sesi berkorelasi dengan rasa lelah yang dilaporkan (ρ = 0,76). Namun, hanya 52% responden merasa level yang ditampilkan sesuai dengan perasaannya. Hasil ini menunjukkan bahwa pemantauan kelelahan berbasis webcam yang menjaga privasi dapat berjalan real-time dan diterima pengguna, meskipun validasi skor dalam pemakaian jangka panjang masih diperlukan.
-
-**Kata kunci:** deteksi kelelahan; YOLOv8; MediaPipe; System Usability Scale; privacy by design; kesejahteraan digital
+Data penulis disimpan di `docs/pengumpulan/penulis_lokal.md` (tidak diunggah ke GitHub karena repositori publik dan review Lontar double-blind). Isi di formulir OJS saja.
 
 ## Abstract
 
-Prolonged computer use produces visually observable signs of fatigue, such as longer eye closures, abnormal blink rates, and yawning. Most vision-based drowsiness studies target drivers, while systems for computer workers usually rely on extra sensors or server-side processing. This study proposes Stress Buddy, a system that monitors visual fatigue indicators through a webcam and runs entirely on the user's device without storing video frames. It combines a three-class YOLOv8n detector, MediaPipe facial landmarks, and YOLOv8n-pose; five indicators are merged into a 0–100 score stabilised with an exponential moving average and hysteresis, and feedback is delivered by a Virtual Buddy character with rate-limited advice. Against automatically pre-annotated labels, the detector reached an mAP50 of 0.956 on an unseen subject, and per-frame eye-state accuracy rose from 0.832 to 0.877 compared with the initial model (McNemar p < 0.001). The system runs at 10.8–11.1 FPS with a mean feedback latency of 0.75 s. The analysis logic was also ported to a web version shown to be equivalent to the Python version, which 30 participants then tried. From 27 valid responses, the System Usability Scale score was 74.4 (95% CI 69.2–79.7), above the reference average of 68; 89% of participants found the Buddy not disruptive, and the mean session score correlated with self-reported fatigue (ρ = 0.76). However, only 52% felt that the displayed level matched how they felt. These results show that privacy-preserving webcam-based fatigue monitoring can run in real time and be accepted by users, although long-term validation of the score is still needed.
+Prolonged computer use is associated with eye strain and fatigue, while most camera-based drowsiness research targets drivers. Stress Buddy monitors visual fatigue indicators through a built-in webcam, processes video locally, and gives feedback through a virtual companion. It combines a YOLOv8n detector, MediaPipe face landmarks, and YOLOv8n-pose into a rule-based 0–100 score. On a held-out subject, the detector reached mAP50 0.956 against automatically generated labels. On 1,510 frames, eye-state agreement rose from 0.832 to 0.877 after training data were diversified. The desktop pipeline ran at 10.8–11.1 frames per second. In a study of a browser version with 28 participants, the mean System Usability Scale score was 72.7, and the score correlated with self-rated tiredness (Spearman 0.71, exploratory). However, the detector’s eye output does not influence the fused decision when landmarks are available, and clinical validity remains untested.
 
-**Keywords:** fatigue detection; YOLOv8; MediaPipe; System Usability Scale; privacy by design; digital well-being
+**Keywords:** visual fatigue, eye aspect ratio, YOLOv8, facial landmarks, privacy by design, virtual companion
 
-## Daftar pustaka (40 rujukan, gaya IEEE)
+## Abstrak
 
-[1] A. L. Sheppard dan J. S. Wolffsohn, "Digital eye strain: prevalence, measurement and amelioration," BMJ Open Ophthalmology, vol. 3, no. 1, e000146, 2018.
+Penggunaan komputer dalam waktu lama berkaitan dengan ketegangan mata dan kelelahan, sedangkan sebagian besar penelitian deteksi kantuk berbasis kamera ditujukan untuk pengemudi. Stress Buddy memantau indikator kelelahan visual melalui webcam bawaan, memproses video secara lokal, dan memberikan umpan balik melalui pendamping virtual. Sistem ini menggabungkan detektor YOLOv8n, landmark wajah MediaPipe, dan YOLOv8n-pose menjadi skor berbasis aturan 0–100. Pada subjek uji yang dipisahkan, detektor mencapai mAP50 0,956 terhadap label yang dibuat otomatis. Pada 1.510 frame, kesesuaian status mata naik dari 0,832 menjadi 0,877 setelah data latih dibuat lebih beragam. Pipeline desktop berjalan pada 10,8–11,1 frame per detik. Dalam studi versi peramban dengan 28 partisipan, rata-rata skor System Usability Scale adalah 72,7, dan skor sistem berkorelasi dengan tingkat lelah yang dinilai sendiri (Spearman 0,71, eksploratif). Namun, keluaran mata dari detektor tidak memengaruhi keputusan fusi ketika landmark tersedia, dan validitas klinis belum diuji.
 
-[2] K. Kaur dkk., "Digital eye strain – a comprehensive review," Ophthalmology and Therapy, vol. 11, no. 5, hlm. 1655–1680, 2022, doi: 10.1007/s40123-022-00540-9.
+**Kata kunci:** kelelahan visual, eye aspect ratio, YOLOv8, landmark wajah, privacy by design, pendamping virtual
 
-[3] M. Rosenfield, "Computer vision syndrome: a review of ocular causes and potential treatments," Ophthalmic and Physiological Optics, vol. 31, no. 5, hlm. 502–515, 2011.
+## References (35 rujukan, gaya IEEE)
 
-[4] C. Maslach dan M. P. Leiter, "Understanding the burnout experience: recent research and its implications for psychiatry," World Psychiatry, vol. 15, no. 2, hlm. 103–111, 2016.
+[1] E. W. Anbesu and A. K. Lema, “Prevalence of computer vision syndrome: a systematic review and meta-analysis,” Scientific Reports, vol. 13, no. 1, Art. no. 1801, 2023, doi: 10.1038/s41598-023-28750-6.
 
-[5] G. Sikander dan S. Anwar, "Driver fatigue detection systems: a review," IEEE Transactions on Intelligent Transportation Systems, vol. 20, no. 6, hlm. 2339–2352, 2019.
+[2] D. A. León-Figueroa et al., “Prevalence of computer vision syndrome during the COVID-19 pandemic: a systematic review and meta-analysis,” BMC Public Health, vol. 24, no. 1, Art. no. 640, 2024, doi: 10.1186/s12889-024-17636-5.
 
-[6] M. Ramzan dkk., "A survey on state-of-the-art drowsiness detection techniques," IEEE Access, vol. 7, hlm. 61904–61919, 2019, doi: 10.1109/ACCESS.2019.2914373.
+[3] K. Kaur et al., “Digital Eye Strain – A Comprehensive Review,” Ophthalmology and Therapy, vol. 11, no. 5, pp. 1655–1680, 2022, doi: 10.1007/s40123-022-00540-9.
 
-[7] Y. Albadawi, M. Takruri, dan M. Awad, "A review of recent developments in driver drowsiness detection systems," Sensors, vol. 22, no. 5, 2069, 2022.
+[4] N. C. Chidi-Egboka, I. Jalbert, J. Chen, N. E. Briggs, and B. Golebiowski, “Blink Rate Measured In Situ Decreases While Reading From Printed Text or Digital Devices, Regardless of Task Duration, Difficulty, or Viewing Distance,” Investigative Ophthalmology & Visual Science, vol. 64, no. 2, Art. no. 14, 2023, doi: 10.1167/iovs.64.2.14.
 
-[8] G. Giannakakis, D. Grigoriadis, K. Giannakaki, O. Simantiraki, A. Roniotis, dan M. Tsiknakis, "Review on psychological stress detection using biosignals," IEEE Transactions on Affective Computing, vol. 13, no. 1, hlm. 440–460, 2022, doi: 10.1109/TAFFC.2019.2927337.
+[5] C. Talens-Estarelles, A. Cerviño, S. García-Lázaro, A. Fogelton, A. Sheppard, and J. S. Wolffsohn, “The effects of breaks on digital eye strain, dry eye and binocular vision: Testing the 20-20-20 rule,” Contact Lens and Anterior Eye, vol. 46, no. 2, Art. no. 101744, 2023, doi: 10.1016/j.clae.2022.101744.
 
-[9] S. Koldijk, M. A. Neerincx, dan W. Kraaij, "Detecting work stress in offices by combining unobtrusive sensors," IEEE Transactions on Affective Computing, vol. 9, no. 2, hlm. 227–239, 2018.
+[6] J. Leppe-Zamora, S. Ramos-Fuster, B. Muñoz-Monari, S. Roa-Alcaino, and O. L. Sarmiento, “The effect of computer prompt in breaks of sedentary behaviour among office workers: a systematic review and meta-analysis,” International Journal of Behavioral Nutrition and Physical Activity, vol. 22, no. 1, Art. no. 75, 2025, doi: 10.1186/s12966-025-01781-0.
 
-[10] P. Schmidt, A. Reiss, R. Duerichen, C. Marberger, dan K. Van Laerhoven, "Introducing WESAD, a multimodal dataset for wearable stress and affect detection," dalam Proc. 20th ACM International Conference on Multimodal Interaction (ICMI), 2018, hlm. 400–408.
+[7] Y. Albadawi, M. Takruri, and M. Awad, “A Review of Recent Developments in Driver Drowsiness Detection Systems,” Sensors, vol. 22, no. 5, Art. no. 2069, 2022, doi: 10.3390/s22052069.
 
-[11] A. Cavoukian, Privacy by Design: The 7 Foundational Principles. Toronto: Information and Privacy Commissioner of Ontario, 2009.
+[8] A. Kolus, “A Systematic Review on Driver Drowsiness Detection Using Eye Activity Measures,” IEEE Access, vol. 12, pp. 97969–97993, 2024, doi: 10.1109/access.2024.3424654.
 
-[12] T. Soukupová dan J. Čech, "Real-time eye blink detection using facial landmarks," dalam 21st Computer Vision Winter Workshop (CVWW), Rimske Toplice, 2016.
+[9] M. Ebrahim Shaik, “A systematic review on detection and prediction of driver drowsiness,” Transportation Research Interdisciplinary Perspectives, vol. 21, Art. no. 100864, 2023, doi: 10.1016/j.trip.2023.100864.
 
-[13] D. F. Dinges dan R. Grace, "PERCLOS: A valid psychophysiological measure of alertness as assessed by psychomotor vigilance," Federal Highway Administration, Tech. Brief FHWA-MCRT-98-006, 1998.
+[10] D. Sawicki, A. Majkowski, M. Kołodziej, and R. Rak, “Office Workers Fatigue Detection in Multi-Sensors Environment,” IEEE Sensors Journal, early access, 2026, doi: 10.1109/jsen.2026.3759231.
 
-[14] C. B. S. Maior, M. J. das C. Moura, J. M. M. Santana, dan I. D. Lins, "Real-time classification for autonomous drowsiness detection using eye aspect ratio," Expert Systems with Applications, vol. 158, 113505, 2020, doi: 10.1016/j.eswa.2020.113505.
+[11] N. Mahdavi, L. Tapak, E. Darvishi, A. Doosti-Irani, and M. Shafiee Motlagh, “Unraveling the interplay between mental workload, occupational fatigue, physiological responses and cognitive performance in office workers,” Scientific Reports, vol. 14, no. 1, Art. no. 17866, 2024, doi: 10.1038/s41598-024-68889-4.
 
-[15] B. Reddy, Y.-H. Kim, S. Yun, C. Seo, dan J. Jang, "Real-time driver drowsiness detection for embedded system using model compression of deep neural networks," dalam Proc. IEEE Conference on Computer Vision and Pattern Recognition Workshops (CVPRW), 2017.
+[12] M. K. Moser, M. Ehrhart, and B. Resch, “An Explainable Deep Learning Approach for Stress Detection in Wearable Sensor Measurements,” Sensors, vol. 24, no. 16, Art. no. 5085, 2024, doi: 10.3390/s24165085.
 
-[16] M. Dua, Shakshi, R. Singla, S. Raj, dan A. Jangra, "Deep CNN models-based ensemble approach to driver drowsiness detection," Neural Computing and Applications, vol. 33, no. 8, hlm. 3155–3168, 2021.
+[13] T. Soukupová and J. Čech, “Real-Time Eye Blink Detection using Facial Landmarks,” in 21st Computer Vision Winter Workshop, Rimske Toplice, 2016.
 
-[17] C.-H. Weng, Y.-H. Lai, dan S.-H. Lai, "Driver drowsiness detection via a hierarchical temporal deep belief network," dalam Asian Conference on Computer Vision (ACCV) Workshops, 2016, hlm. 117–133.
+[14] C. Dewi, R.-C. Chen, C.-W. Chang, S.-H. Wu, X. Jiang, and H. Yu, “Eye Aspect Ratio for Real-Time Drowsiness Detection to Improve Driver Safety,” Electronics, vol. 11, no. 19, Art. no. 3183, 2022, doi: 10.3390/electronics11193183.
 
-[18] R. Ghoddoosian, M. Galib, dan V. Athitsos, "A realistic dataset and baseline temporal model for early drowsiness detection," dalam Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW), 2019.
+[15] C. Dewi, R.-C. Chen, X. Jiang, and H. Yu, “Adjusting eye aspect ratio for strong eye blink detection based on facial landmarks,” PeerJ Computer Science, vol. 8, Art. no. e943, 2022, doi: 10.7717/peerj-cs.943.
 
-[19] S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, dan B. Hariri, "YawDD: a yawning detection dataset," dalam Proc. 5th ACM Multimedia Systems Conference (MMSys), 2014, hlm. 24–28, doi: 10.1145/2557642.2563678.
+[16] C. Ming and Y. Yunbing, “Perception-Free Calibration of Eye Opening and Closing Threshold for Driver Fatigue Monitoring,” IEEE Access, vol. 10, pp. 125469–125476, 2022, doi: 10.1109/access.2022.3225453.
 
-[20] G. Giannakakis dkk., "Stress and anxiety detection using facial cues from videos," Biomedical Signal Processing and Control, vol. 31, hlm. 89–101, 2017.
+[17] G. Du, L. Zhang, K. Su, X. Wang, S. Teng, and P. X. Liu, “A Multimodal Fusion Fatigue Driving Detection Method Based on Heart Rate and PERCLOS,” IEEE Transactions on Intelligent Transportation Systems, vol. 23, no. 11, pp. 21810–21820, 2022, doi: 10.1109/tits.2022.3176973.
 
-[21] J. Brooke, "SUS: A 'quick and dirty' usability scale," dalam Usability Evaluation in Industry, P. W. Jordan, B. Thomas, B. A. Weerdmeester, dan I. L. McClelland, Ed. London: Taylor & Francis, 1996, hlm. 189–194.
+[18] L. Dai, Y. Li, and M. Zhang, “Detection of Operator Fatigue in the Main Control Room of a Nuclear Power Plant Based on Eye Blink Rate, PERCLOS and Mouse Velocity,” Applied Sciences, vol. 13, no. 4, Art. no. 2718, 2023, doi: 10.3390/app13042718.
 
-[22] A. Bangor, P. T. Kortum, dan J. T. Miller, "An empirical evaluation of the System Usability Scale," International Journal of Human–Computer Interaction, vol. 24, no. 6, hlm. 574–594, 2008, doi: 10.1080/10447310802205776.
+[19] F. Makhmudov, D. Turimov, M. Xamidov, F. Nazarov, and Y.-I. Cho, “Real-Time Fatigue Detection Algorithms Using Machine Learning for Yawning and Eye State,” Sensors, vol. 24, no. 23, Art. no. 7810, 2024, doi: 10.3390/s24237810.
 
-[23] J. R. Lewis, "The System Usability Scale: past, present, and future," International Journal of Human–Computer Interaction, vol. 34, no. 7, hlm. 577–590, 2018, doi: 10.1080/10447318.2018.1455307.
+[20] Y. Zhang, W. Cai, Y. Zhang, Z. Ai, C. Du, and S. Ge, “Driver Yawning Recognition Through Subtle Mouth Movements Based on Deep Learning,” IEEE Transactions on Vehicular Technology, vol. 75, no. 3, pp. 3627–3641, 2026, doi: 10.1109/tvt.2025.3608613.
 
-[24] A. Bangor, P. Kortum, dan J. Miller, "Determining what individual SUS scores mean: adding an adjective rating scale," Journal of Usability Studies, vol. 4, no. 3, hlm. 114–123, 2009.
+[21] G. Liu, K. Wu, W. Lan, and Y. Wu, “YOLO-FDCL: Improved YOLOv8 for Driver Fatigue Detection in Complex Lighting Conditions,” Sensors, vol. 25, no. 15, Art. no. 4832, 2025, doi: 10.3390/s25154832.
 
-[25] J. Sauro dan J. R. Lewis, Quantifying the User Experience: Practical Statistics for User Research, ed. ke-2. Cambridge, MA: Morgan Kaufmann, 2016.
+[22] J. Terven, D.-M. Córdova-Esparza, and J.-A. Romero-González, “A Comprehensive Review of YOLO Architectures in Computer Vision: From YOLOv1 to YOLOv8 and YOLO-NAS,” Machine Learning and Knowledge Extraction, vol. 5, no. 4, pp. 1680–1716, 2023, doi: 10.3390/make5040083.
 
-[26] Z. Sharfina dan H. B. Santoso, "An Indonesian adaptation of the System Usability Scale (SUS)," dalam Proc. International Conference on Advanced Computer Science and Information Systems (ICACSIS), 2016, hlm. 145–148.
+[23] D. Ding, W. Xu, X. Liu, and T. Zhu, “Facial video based stress detection for enhancing ecological validity,” Acta Psychologica, vol. 255, Art. no. 104877, 2025, doi: 10.1016/j.actpsy.2025.104877.
 
-[27] P. Ekman dan W. V. Friesen, Facial Action Coding System: A Technique for the Measurement of Facial Movement. Palo Alto, CA: Consulting Psychologists Press, 1978.
+[24] K. Bourahmoune, K. Ishac, and T. Amagasa, “Intelligent Posture Training: Machine-Learning-Powered Human Sitting Posture Recognition Based on a Pressure-Sensing IoT Cushion,” Sensors, vol. 22, no. 14, Art. no. 5337, 2022, doi: 10.3390/s22145337.
 
-[28] S. M. Mavadati, M. H. Mahoor, K. Bartlett, P. Trinh, dan J. F. Cohn, "DISFA: a spontaneous facial action intensity database," IEEE Transactions on Affective Computing, vol. 4, no. 2, hlm. 151–160, 2013.
+[25] L. Zhang, H. Saito, L. Yang, and J. Wu, “Privacy-Preserving Federated Transfer Learning for Driver Drowsiness Detection,” IEEE Access, vol. 10, pp. 80565–80574, 2022, doi: 10.1109/access.2022.3192454.
 
-[29] P. Lucey, J. F. Cohn, T. Kanade, J. Saragih, Z. Ambadar, dan I. Matthews, "The extended Cohn-Kanade dataset (CK+): a complete dataset for action unit and emotion-specified expression," dalam Proc. IEEE CVPR Workshops, 2010, hlm. 94–101.
+[26] Y. Li, X. Li, X. Jiang, T. Chen, and B. Ji, “From pixels to privacy: A comprehensive review of visual privacy detection technologies and challenges,” Computer Vision and Image Understanding, vol. 271, Art. no. 104887, 2026, doi: 10.1016/j.cviu.2026.104887.
 
-[30] J. Redmon, S. Divvala, R. Girshick, dan A. Farhadi, "You only look once: unified, real-time object detection," dalam Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016, hlm. 779–788.
+[27] T. Ismail and D. Al Thani, “Design and Evaluation of a Just-in-Time Adaptive Intervention (JITAI) to Reduce Sedentary Behavior at Work: Experimental Study,” JMIR Formative Research, vol. 6, no. 1, Art. no. e34309, 2022, doi: 10.2196/34309.
 
-[31] J. Terven, D.-M. Córdova-Esparza, dan J.-A. Romero-González, "A comprehensive review of YOLO architectures in computer vision: from YOLOv1 to YOLOv8 and YOLO-NAS," Machine Learning and Knowledge Extraction, vol. 5, no. 4, hlm. 1680–1716, 2023, doi: 10.3390/make5040083.
+[28] C. Lugaresi et al., “MediaPipe: A Framework for Building Perception Pipelines,” arXiv:1906.08172, 2019.
 
-[32] G. Jocher, A. Chaurasia, dan J. Qiu, Ultralytics YOLOv8, versi 8.0.0, 2023. [Daring]. Tersedia: https://github.com/ultralytics/ultralytics
+[29] C.-H. Weng, Y.-H. Lai, and S.-H. Lai, “Driver Drowsiness Detection via a Hierarchical Temporal Deep Belief Network,” in Computer Vision – ACCV 2016 Workshops, 2017, pp. 117–133, doi: 10.1007/978-3-319-54526-4_9.
 
-[33] T.-Y. Lin dkk., "Microsoft COCO: common objects in context," dalam Proc. European Conference on Computer Vision (ECCV), 2014, hlm. 740–755.
+[30] R. Ghoddoosian, M. Galib, and V. Athitsos, “A Realistic Dataset and Baseline Temporal Model for Early Drowsiness Detection,” in Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, 2019, pp. 178–187, doi: 10.1109/CVPRW.2019.00027.
 
-[34] C. Lugaresi dkk., "MediaPipe: a framework for building perception pipelines," arXiv:1906.08172, 2019.
+[31] S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, and B. Hariri, “YawDD: A Yawning Detection Dataset,” in Proc. 5th ACM Multimedia Systems Conference, 2014, pp. 24–28, doi: 10.1145/2557642.2563678.
 
-[35] Y. Kartynnik, A. Ablavatski, I. Grishchenko, dan M. Grundmann, "Real-time facial surface geometry from monocular video on mobile GPUs," arXiv:1907.06724, 2019.
+[32] Q. McNemar, “Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages,” Psychometrika, vol. 12, no. 2, pp. 153–157, 1947, doi: 10.1007/BF02295996.
 
-[36] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, hlm. 153–157, 1947.
+[33] J. Brooke, “SUS: A Quick and Dirty Usability Scale,” in Usability Evaluation in Industry, P. W. Jordan et al., Eds. London: Taylor & Francis, 1996, pp. 189–194.
 
-[37] T. G. Dietterich, "Approximate statistical tests for comparing supervised classification learning algorithms," Neural Computation, vol. 10, no. 7, hlm. 1895–1923, 1998.
+[34] M. Hyzy et al., “System Usability Scale Benchmarking for Digital Health Apps: Meta-analysis,” JMIR mHealth and uHealth, vol. 10, no. 8, Art. no. e37290, 2022, doi: 10.2196/37290.
 
-[38] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," Journal of the American Statistical Association, vol. 22, no. 158, hlm. 209–212, 1927.
-
-[39] ONNX Runtime developers, ONNX Runtime, 2021. [Daring]. Tersedia: https://onnxruntime.ai
-
-[40] L. J. Cronbach, "Coefficient alpha and the internal structure of tests," Psychometrika, vol. 16, no. 3, hlm. 297–334, 1951.
+[35] P. Vlachogianni and N. Tselios, “Perceived usability evaluation of educational technology using the System Usability Scale (SUS): A systematic review,” Journal of Research on Technology in Education, vol. 54, no. 3, pp. 392–409, 2022, doi: 10.1080/15391523.2020.1867938.
