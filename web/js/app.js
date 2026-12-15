@@ -297,7 +297,7 @@ function startDemo() {
 }
 const firstName = () => (data.nama || "").split(/\s+/)[0] || "kamu";
 
-let closedRunStart = null, prevYawns = 0, prevHand = 0;
+let closedRunStart = null, prevYawns = 0;
 function demoStep(f, t, out) {
   const s = win.add(f);
   habit.observe(f);
@@ -311,7 +311,6 @@ function demoStep(f, t, out) {
       const b = $("m-blink"); b.textContent = `kedip ${rec.blinks}`; b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
     }
   }
-  if (win.totalHand > prevHand) { prevHand = win.totalHand; feedback("dahi", "🤚 Tangan di dahi terdeteksi"); }
   if (t - lastTick >= 1) { lastTick = t; tick(t); }
   draw($("cv-demo"), out, s);
   $("m-timer").textContent = `⏱ ${fmt(t - demoStart)}`;
@@ -327,7 +326,7 @@ function demoStep(f, t, out) {
 function feedback(key, text) {
   toast(text);
   demoCat.hop();
-  demoCat.burst([key === "menguap" ? "🥱" : key === "dahi" ? "🤚" : "😌"], 1);
+  demoCat.burst([key === "menguap" ? "🥱" : "😌"], 1);
   const card = document.querySelector(`[data-try="${key}"]`);
   if (card && !tried.has(key)) { tried.add(key); card.classList.add("ok"); }
 }
@@ -381,7 +380,6 @@ const IND = [
   ["perclos", "😌 Mata terpejam lama", (s) => `${Math.round(s.perclos * 100)}%`],
   ["blink", "👁️ Kedipan tak normal", (s) => (s.blink_rate == null ? "–" : `${Math.round(s.blink_rate)}/menit`)],
   ["yawn", "🥱 Menguap", (s) => `${s.yawn_count}×/menit`],
-  ["hand", "🤚 Tangan di dahi", (s) => `${s.hand_forehead_count}×/menit`],
   ["motion", "↔️ Gerak kepala", (s) => s.trajectory_motion.toFixed(3)],
 ];
 function renderIndicators(snap, st) {
@@ -486,7 +484,7 @@ const SUS = [
 ];
 const EXTRA = [
   ["kesesuaian_level", "Level stres/kelelahan yang ditampilkan sesuai dengan yang saya rasakan."],
-  ["respons_deteksi", "Aplikasi bereaksi dengan tepat saat saya memejamkan mata, menguap, atau memegang dahi."],
+  ["respons_deteksi", "Aplikasi bereaksi dengan tepat saat saya memejamkan mata atau menguap."],
   ["kejelasan_saran", "Saran dari Buddy jelas dan mudah dipahami."],
   ["kepercayaan_saran", "Saran dari Buddy sesuai dengan kondisi saya saat itu."],
   ["gangguan", "Kemunculan Buddy dan sarannya mengganggu pekerjaan saya."],
@@ -570,7 +568,7 @@ $("btn-finish").addEventListener("click", () => {
     skor_akhir: r2(rec.scores.at(-1)), level_akhir: scorer.level,
     persen_rendah: r2((100 * rec.levels.rendah) / n), persen_sedang: r2((100 * rec.levels.sedang) / n), persen_tinggi: r2((100 * rec.levels.tinggi) / n),
     perclos_rata: r2(avg(rec.perclos)), kedip_per_menit_rata: r2(avg(rec.blink)), kedip_total: rec.blinks,
-    menguap_total: win.totalYawns, tangan_dahi_total: win.totalHand, pejam_lama_total: rec.eyeLong,
+    menguap_total: win.totalYawns, pejam_lama_total: rec.eyeLong,
     saran_tampil: rec.bubbles, saran_oke: rec.oke,
     coba_terdeteksi: [...tried].join(","), fps_rata: r2(fpsCount ? fpsSum / fpsCount : null),
     skor_tiap_5_detik: rec.series.join(" "),

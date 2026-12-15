@@ -10,9 +10,7 @@ export const CONFIG = {
  },
  "pose": {
   "model": "models/yolov8n-pose.pt",
-  "min_kp_conf": 0.5,
-  "hand_face_ratio": 0.45,
-  "hand_min_frames": 5
+  "min_kp_conf": 0.5
  },
  "ear": {
   "closed_threshold": 0.21,
@@ -41,11 +39,10 @@ export const CONFIG = {
  },
  "score": {
   "weights": {
-   "perclos": 0.35,
-   "yawn": 0.25,
-   "hand": 0.2,
-   "blink": 0.15,
-   "motion": 0.05
+   "perclos": 0.44,
+   "yawn": 0.31,
+   "blink": 0.19,
+   "motion": 0.06
   },
   "thresholds": {
    "low": 35,
@@ -54,7 +51,6 @@ export const CONFIG = {
   "norm": {
    "perclos": 0.3,
    "yawn": 3,
-   "hand": 4,
    "blink": 15,
    "motion": 0.05
   },

@@ -36,7 +36,7 @@ const out = []; let next = Math.floor(frames[0].ts) + 1;
 for (const f of frames) {
   while (f.ts >= next) {
     const st = win.stats(next), snap = sc.update(st, next);
-    out.push({ t: next, perclos: st.perclos, blink: st.blink_rate, yawn: st.yawn_count, hand: st.hand_forehead_count,
+    out.push({ t: next, perclos: st.perclos, blink: st.blink_rate, yawn: st.yawn_count,
                motion: st.trajectory_motion, score: snap ? snap.score : null, level: snap ? snap.level : null });
     next += 1;
   }
@@ -47,7 +47,7 @@ console.log(JSON.stringify({ config: CONFIG, ticks: out }));
 
 
 def scenario(det: bool, seed: int = 0) -> list[dict]:
-    """12 fps, 600 s: normal, mengantuk, lalu menguap dan tangan ke dahi bertumpuk (lelah), pergi, kembali."""
+    """12 fps, 600 s: normal, mengantuk, lalu menguap bertumpuk (lelah), pergi, kembali."""
     rng = random.Random(seed)
     frames, fps, t0 = [], 12, 1_700_000_000.0
     for i in range(600 * fps):
@@ -57,13 +57,12 @@ def scenario(det: bool, seed: int = 0) -> list[dict]:
         if 120 <= t < 300 and (t % 4) < 2.0:            # mengantuk: pejam 2 s tiap 4 s
             closed = True
         yawn = 180 <= t < 330 and (t % 14) < 2.2
-        hand = 210 <= t < 420 and (t % 12) < 3.0
         wobble = 0.03 if 330 <= t < 420 else 0.004
         f = {"ts": round(t0 + t, 4), "user_present": present}
         if present:
             ear = (0.09 if closed else 0.30) + rng.uniform(-0.02, 0.02)
             f.update(ear_mean=round(ear, 4), ear_left=round(ear, 4), ear_right=round(ear, 4),
-                     yawn=1.0 if yawn else 0.0, hand_to_forehead=hand,
+                     yawn=1.0 if yawn else 0.0,
                      nose_xy=[round(0.5 + rng.uniform(-wobble, wobble), 4), round(0.45 + rng.uniform(-wobble, wobble), 4)])
             if det:
                 conf = 0.85 if closed else 0.1
@@ -82,7 +81,7 @@ def python_ticks(frames: list[dict], cfg: dict) -> list[dict]:
             st = win.stats(nxt)
             snap = sc.update(st, nxt)
             out.append({"t": nxt, "perclos": st.perclos, "blink": st.blink_rate, "yawn": st.yawn_count,
-                        "hand": st.hand_forehead_count, "motion": st.trajectory_motion,
+                        "motion": st.trajectory_motion,
                         "score": None if snap is None else snap.score, "level": None if snap is None else snap.level})
             nxt += 1
         win.add(FrameFeatures.from_dict(d))
@@ -117,7 +116,7 @@ def test_js_matches_python(det: bool, tmp_path: Path) -> None:
         for k, tol in (("perclos", 1e-9), ("blink", 1e-9), ("motion", 1e-9), ("score", 0.006)):  # Python membulatkan skor 2 desimal
             if not close(p[k], j[k], tol):
                 bad.append((p["t"], k, p[k], j[k]))
-        for k in ("yawn", "hand", "level"):
+        for k in ("yawn", "level"):
             if p[k] != j[k]:
                 bad.append((p["t"], k, p[k], j[k]))
     assert not bad, f"{len(bad)} selisih, contoh: {bad[:5]}"

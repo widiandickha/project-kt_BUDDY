@@ -41,3 +41,8 @@ logs/*.log
 # Naskah jurnal dan data penulis: jangan dipublikasikan selama review (double-blind)
 docs/Lontar_Stress_Buddy_draft*.docx
 docs/pengumpulan/*_lokal.md
+
+# Gambar frame evaluasi untuk label manual (dataset pihak lain, jangan diunggah)
+data/frame_manual/
+frame_manual.zip
+/LABEL_MATA.bat

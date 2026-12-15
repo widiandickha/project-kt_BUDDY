@@ -6,11 +6,11 @@ Data studi pengguna: 30 isian, 2 anggota tim dikeluarkan, dianalisis 28.
 
 ## Judul (Inggris)
 
-Privacy-Preserving Webcam Monitoring of Visual Fatigue Indicators with Virtual Buddy
+On-Device Webcam Monitoring of Drowsiness-Related Indicators in Computer Users with a Virtual Companion
 
 ## Judul (Indonesia)
 
-Pemantauan Indikator Kelelahan Visual Berbasis Webcam yang Menjaga Privasi dengan Virtual Buddy
+Pemantauan Indikator Kantuk Pengguna Komputer dengan Webcam dan Pendamping Virtual di Perangkat
 
 ## Penulis dan afiliasi
 
@@ -18,15 +18,15 @@ Data penulis disimpan di `docs/pengumpulan/penulis_lokal.md` (tidak diunggah ke 
 
 ## Abstract
 
-Prolonged computer use is associated with eye strain and fatigue, while most camera-based drowsiness research targets drivers. Stress Buddy monitors visual fatigue indicators through a built-in webcam, processes video locally, and gives feedback through a virtual companion. It combines a YOLOv8n detector, MediaPipe face landmarks, and YOLOv8n-pose into a rule-based 0–100 score. On a held-out subject, the detector reached mAP50 0.956 against automatically generated labels. On 1,510 frames, eye-state agreement rose from 0.832 to 0.877 after training data were diversified. The desktop pipeline ran at 10.8–11.1 frames per second. In a study of a browser version with 28 participants, the mean System Usability Scale score was 72.7, and the score correlated with self-rated tiredness (Spearman 0.71, exploratory). However, the detector’s eye output does not influence the fused decision when landmarks are available, and clinical validity remains untested.
+Prolonged computer use is associated with eye strain and fatigue, while most camera-based drowsiness research targets drivers. Stress Buddy monitors drowsiness-related indicators with a built-in webcam, processes video locally, and responds through a virtual companion. MediaPipe face landmarks and a YOLOv8n facial state detector feed a rule-based 0–100 score. The detector reached mAP50 0.956 on a held-out subject (automatic labels). On 400 frames labelled independently by two annotators, the eye aspect ratio (EAR) rule used by the application had eye-state accuracy of 0.81–0.84 against each annotator and 0.908 on the 306 agreed frames (Cohen’s κ = 0.57); the detector performed similarly. The pipeline ran at 10.7–11.9 frames per second on an Apple M4 and a Windows laptop; removing an unused pose model and idle-spinning threads cut laptop CPU load from 733% to 124%. In a browser-version study (n = 28), the mean System Usability Scale score was 72.7, and the system score correlated with self-rated tiredness (exploratory Spearman ρ = 0.71). This association was driven mainly by PERCLOS and held across a wide range of weights; clinical validity is untested.
 
-**Keywords:** visual fatigue, eye aspect ratio, YOLOv8, facial landmarks, privacy by design, virtual companion
+**Keywords:** drowsiness detection, eye aspect ratio, YOLOv8, facial landmarks, on-device processing, virtual companion
 
 ## Abstrak
 
-Penggunaan komputer dalam waktu lama berkaitan dengan ketegangan mata dan kelelahan, sedangkan sebagian besar penelitian deteksi kantuk berbasis kamera ditujukan untuk pengemudi. Stress Buddy memantau indikator kelelahan visual melalui webcam bawaan, memproses video secara lokal, dan memberikan umpan balik melalui pendamping virtual. Sistem ini menggabungkan detektor YOLOv8n, landmark wajah MediaPipe, dan YOLOv8n-pose menjadi skor berbasis aturan 0–100. Pada subjek uji yang dipisahkan, detektor mencapai mAP50 0,956 terhadap label yang dibuat otomatis. Pada 1.510 frame, kesesuaian status mata naik dari 0,832 menjadi 0,877 setelah data latih dibuat lebih beragam. Pipeline desktop berjalan pada 10,8–11,1 frame per detik. Dalam studi versi peramban dengan 28 partisipan, rata-rata skor System Usability Scale adalah 72,7, dan skor sistem berkorelasi dengan tingkat lelah yang dinilai sendiri (Spearman 0,71, eksploratif). Namun, keluaran mata dari detektor tidak memengaruhi keputusan fusi ketika landmark tersedia, dan validitas klinis belum diuji.
+Penggunaan komputer dalam waktu lama berkaitan dengan ketegangan mata dan kelelahan, sedangkan sebagian besar penelitian deteksi kantuk berbasis kamera ditujukan untuk pengemudi. Stress Buddy memantau indikator terkait kantuk dengan webcam bawaan, memproses video secara lokal, dan merespons melalui pendamping virtual. Landmark wajah MediaPipe dan detektor status wajah YOLOv8n menjadi masukan skor berbasis aturan 0–100. Detektor mencapai mAP50 0,956 pada subjek uji yang dipisahkan (label otomatis). Pada 400 frame yang dilabeli secara independen oleh dua penilai, aturan eye aspect ratio (EAR) yang dipakai aplikasi mencapai akurasi status mata 0,81–0,84 terhadap masing-masing penilai dan 0,908 pada 306 frame yang disepakati (Cohen’s κ = 0,57); detektor berkinerja serupa. Pipeline berjalan pada 10,7–11,9 frame per detik pada Apple M4 dan laptop Windows; menghapus model pose tak terpakai dan busy-wait thread menurunkan beban CPU laptop dari 733% menjadi 124%. Dalam studi versi peramban (n = 28), rata-rata skor System Usability Scale adalah 72,7, dan skor sistem berkorelasi dengan tingkat lelah yang dinilai sendiri (Spearman ρ = 0,71, eksploratif). Hubungan ini terutama digerakkan oleh PERCLOS dan bertahan pada rentang bobot yang lebar; validitas klinis belum diuji.
 
-**Kata kunci:** kelelahan visual, eye aspect ratio, YOLOv8, landmark wajah, privacy by design, pendamping virtual
+**Kata kunci:** deteksi kantuk, eye aspect ratio, YOLOv8, landmark wajah, pemrosesan di perangkat, pendamping virtual
 
 ## References (35 rujukan, gaya IEEE)
 
@@ -92,9 +92,9 @@ Penggunaan komputer dalam waktu lama berkaitan dengan ketegangan mata dan kelela
 
 [31] S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, and B. Hariri, “YawDD: A Yawning Detection Dataset,” in Proc. 5th ACM Multimedia Systems Conference, 2014, pp. 24–28, doi: 10.1145/2557642.2563678.
 
-[32] Q. McNemar, “Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages,” Psychometrika, vol. 12, no. 2, pp. 153–157, 1947, doi: 10.1007/BF02295996.
+[32] J. Brooke, “SUS: A Quick and Dirty Usability Scale,” in Usability Evaluation in Industry, P. W. Jordan et al., Eds. London: Taylor & Francis, 1996, pp. 189–194.
 
-[33] J. Brooke, “SUS: A Quick and Dirty Usability Scale,” in Usability Evaluation in Industry, P. W. Jordan et al., Eds. London: Taylor & Francis, 1996, pp. 189–194.
+[33] J. R. Landis and G. G. Koch, “The Measurement of Observer Agreement for Categorical Data,” Biometrics, vol. 33, no. 1, pp. 159–174, 1977, doi: 10.2307/2529310.
 
 [34] M. Hyzy et al., “System Usability Scale Benchmarking for Digital Health Apps: Meta-analysis,” JMIR mHealth and uHealth, vol. 10, no. 8, Art. no. e37290, 2022, doi: 10.2196/37290.
 

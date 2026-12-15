@@ -1,0 +1,174 @@
+[
+  {
+    "name": "p01 (sesi informal 1 Des)",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 4.2440693959524465,
+    "at": "2026-12-15T16:44:12",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 33,
+        "tp": 3,
+        "fp": 30,
+        "fn": 0,
+        "precision": 0.09090909090909091,
+        "recall": 1.0,
+        "f1": 0.16666666666666669
+      },
+      {
+        "type": "hand_to_forehead",
+        "labels": 3,
+        "detected": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    ]
+  },
+  {
+    "name": "p02",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 17.639051690349422,
+    "at": "2026-12-15T16:44:13",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 27,
+        "tp": 3,
+        "fp": 24,
+        "fn": 0,
+        "precision": 0.1111111111111111,
+        "recall": 1.0,
+        "f1": 0.19999999999999998
+      },
+      {
+        "type": "hand_to_forehead",
+        "labels": 3,
+        "detected": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    ]
+  },
+  {
+    "name": "p01 (sesi informal 1 Des)",
+    "tolerance": 2.0,
+    "after": 8.0,
+    "ear_threshold": 0.21,
+    "fps": 4.2440693959524465,
+    "at": "2026-12-15T16:44:13",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 33,
+        "tp": 3,
+        "fp": 30,
+        "fn": 0,
+        "precision": 0.09090909090909091,
+        "recall": 1.0,
+        "f1": 0.16666666666666669
+      },
+      {
+        "type": "hand_to_forehead",
+        "labels": 3,
+        "detected": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      }
+    ]
+  },
+  {
+    "name": "p02",
+    "tolerance": 2.0,
+    "after": 8.0,
+    "ear_threshold": 0.21,
+    "fps": 17.639051690349422,
+    "at": "2026-12-15T16:44:14",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 27,
+        "tp": 3,
+        "fp": 24,
+        "fn": 0,
+        "precision": 0.1111111111111111,
+        "recall": 1.0,
+        "f1": 0.19999999999999998
+      },
+      {
+        "type": "hand_to_forehead",
+        "labels": 3,
+        "detected": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    ]
+  }
+]

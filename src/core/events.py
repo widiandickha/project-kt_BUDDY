@@ -47,7 +47,6 @@ class FrameFeatures:
     ear_left: float | None = None
     ear_right: float | None = None
     ear_mean: float | None = None
-    hand_to_forehead: bool = False
     head_pitch_proxy: float | None = None
     shoulder_slouch: float | None = None
     face_size_ratio: float | None = None

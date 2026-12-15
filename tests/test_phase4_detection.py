@@ -47,43 +47,26 @@ def test_measure_returns_face_size_and_nose() -> None:
     assert 0 < res.face_size_ratio <= 1
 
 
-def kpts(wrist_xy: tuple[float, float], conf: float = 0.9) -> np.ndarray:
+def kpts(conf: float = 0.9) -> np.ndarray:
     k = np.zeros((17, 3), dtype=np.float32)
     k[pe.NOSE] = (320, 200, conf)
-    k[pe.L_EYE], k[pe.R_EYE] = (340, 180, conf), (300, 180, conf)
     k[pe.L_SH], k[pe.R_SH] = (420, 320, conf), (220, 320, conf)
-    k[pe.L_WR] = (*wrist_xy, conf)
-    k[pe.R_WR] = (200, 460, conf)
     return k
 
 
-def test_hand_to_forehead_rule() -> None:
-    near = pe.analyze_keypoints(kpts((330, 170)), 640, 480, 0.5, 0.45)
-    assert near.hand_near_forehead
-    below_nose = pe.analyze_keypoints(kpts((330, 230)), 640, 480, 0.5, 0.45)
-    assert not below_nose.hand_near_forehead  # wrist under the nose
-    far = pe.analyze_keypoints(kpts((560, 100)), 640, 480, 0.5, 0.45)
-    assert not far.hand_near_forehead
-
-
 def test_low_confidence_keypoints_ignored() -> None:
-    res = pe.analyze_keypoints(kpts((330, 170), conf=0.3), 640, 480, 0.5, 0.45)
-    assert not res.hand_near_forehead and res.shoulder_slouch is None
+    res = pe.analyze_keypoints(kpts(conf=0.3), 640, 480, 0.5)
+    assert res.shoulder_slouch is None and res.nose_xy is None
 
 
 def test_slouch_and_pitch() -> None:
-    upright = pe.analyze_keypoints(kpts((0, 0), 0.9), 640, 480, 0.5, 0.45)
-    k = kpts((0, 0))
+    upright = pe.analyze_keypoints(kpts(), 640, 480, 0.5)
+    k = kpts()
     k[pe.NOSE, 1] = 280  # head dropped toward the shoulders
-    low = pe.analyze_keypoints(k, 640, 480, 0.5, 0.45)
+    low = pe.analyze_keypoints(k, 640, 480, 0.5)
     assert upright.shoulder_slouch == pytest.approx(0.6)
     assert low.shoulder_slouch < upright.shoulder_slouch
     assert low.head_pitch_proxy > upright.head_pitch_proxy
-
-
-def test_consecutive_frames() -> None:
-    c = pe.ConsecutiveFrames(3)
-    assert [c.update(v) for v in (True, True, True, True, False, True)] == [False, False, True, True, False, False]
 
 
 def test_event_bus_dispatch_and_isolation() -> None:

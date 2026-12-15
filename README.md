@@ -1,6 +1,6 @@
 # Stress Buddy: Deteksi Dini Stres & Evaluasi Habit Pengguna PC
 
-Aplikasi desktop yang memantau pengguna PC lewat webcam dan mendeteksi tanda lelah atau stres: mata tertutup lama (PERCLOS), kedipan, menguap, kerutan dahi, tangan ke dahi, postur, dan jarak ke layar. Umpan baliknya diberikan lewat kucing *Virtual Buddy* di bawah layar. Riwayatnya disimpan sebagai angka untuk evaluasi kebiasaan kerja harian. Semua pemrosesan berjalan lokal, dan frame video tidak pernah disimpan.
+Aplikasi desktop yang memantau pengguna PC lewat webcam dan mendeteksi tanda lelah atau stres: mata tertutup lama (PERCLOS), kedipan, menguap, postur, dan jarak ke layar. Umpan baliknya diberikan lewat kucing *Virtual Buddy* di bawah layar. Riwayatnya disimpan sebagai angka untuk evaluasi kebiasaan kerja harian. Semua pemrosesan berjalan lokal, dan frame video tidak pernah disimpan.
 
 > Sistem ini adalah alat bantu kesadaran diri, **bukan alat diagnosis medis**.
 

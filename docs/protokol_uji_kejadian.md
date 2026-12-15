@@ -1,13 +1,13 @@
 # Protokol Uji Kejadian (Stress Buddy desktop)
 
-Tujuan: mengukur apakah aplikasi desktop mendeteksi **menguap**, **pejam lama**, dan **tangan ke dahi** pada saat yang tepat. Sekarang baru ada 1 sesi (precision pejam lama 0,06), jadi targetnya **8–10 peserta**.
+Tujuan: mengukur apakah aplikasi desktop mendeteksi **menguap** dan **pejam lama** pada saat yang tepat (deteksi tangan ke dahi sudah dihapus, lihat D-036). Sekarang baru ada 2 sesi, jadi targetnya **8–10 peserta**.
 
 ## Ringkasnya
 
 | Hal | Isi |
 |---|---|
 | Peserta | 8–10 orang, **bukan anggota tim**, minimal 3 berkacamata |
-| Durasi | Sekitar 10 menit per orang (sesi skenario 3,5 menit) |
+| Durasi | Sekitar 10 menit per orang (sesi skenario 3 menit) |
 | Alat | Laptop Windows atau Mac dengan `.venv` proyek dan webcam bawaan |
 | Data yang disimpan | Hanya angka (fitur per frame). Tidak ada foto atau video. |
 
@@ -28,7 +28,7 @@ Windows:
 .venv\Scripts\python.exe scripts\scenario_session.py --peserta p02 --out docs\eval\sesi
 ```
 
-Instruksi muncul di layar pratinjau: menguap 3 kali, pejam lama 3 kali, tangan ke dahi 3 kali, ditambah bagian bicara dan berkedip normal. Peserta cukup mengikuti instruksi begitu muncul.
+Instruksi muncul di layar pratinjau: menguap 3 kali, pejam lama 3 kali, ditambah bagian bicara dan berkedip normal. Peserta cukup mengikuti instruksi begitu muncul.
 
 Setelah selesai, hitung hasilnya:
 
@@ -36,7 +36,13 @@ Setelah selesai, hitung hasilnya:
 .venv\Scripts\python.exe scripts\eval_events.py --features docs\eval\sesi\p02_features.jsonl --labels docs\eval\sesi\p02_labels.csv --name p02
 ```
 
-Hasil per sesi ditambahkan ke `docs/eval/events.md`. Ulangi untuk p03, p04, dan seterusnya.
+Hasil per sesi ditambahkan ke `docs/eval/events.md`. Jalankan juga sekali lagi dengan jendela lebar (analisis tambahan, sampai 8 detik setelah instruksi):
+
+```powershell
+.venv\Scripts\python.exe scripts\eval_events.py --features docs\eval\sesi\p02_features.jsonl --labels docs\eval\sesi\p02_labels.csv --name p02 --after 8
+```
+
+Ulangi untuk p03, p04, dan seterusnya. Sudah selesai: p02 (15 Desember).
 
 ## Lembar catatan (isi tiap peserta)
 

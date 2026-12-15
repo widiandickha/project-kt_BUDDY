@@ -41,26 +41,18 @@ export function measureLandmarks(pts, w, h) {
 }
 
 // ---------- src/detection/pose_estimator.py ----------
-const NOSE = 0, L_EYE = 1, R_EYE = 2, L_SH = 5, R_SH = 6, L_WR = 9, R_WR = 10;
+const NOSE = 0, L_SH = 5, R_SH = 6;
 export function analyzeKeypoints(k, w, h, cfg) {
-  const minConf = cfg.pose.min_kp_conf, ratio = cfg.pose.hand_face_ratio;
+  const minConf = cfg.pose.min_kp_conf;
   const ok = k.map((p) => p[2] >= minConf);
-  const res = { person_found: true, keypoints: k, hand_near_forehead: false, shoulder_slouch: null, nose_xy: null };
+  const res = { person_found: true, keypoints: k, shoulder_slouch: null, nose_xy: null };
   if (ok[NOSE]) res.nose_xy = [k[NOSE][0] / w, k[NOSE][1] / h];
   if (!(ok[NOSE] && ok[L_SH] && ok[R_SH])) return res;
   const shW = dist(k[L_SH], k[R_SH]);
   if (shW < 1) return res;
   const shY = (k[L_SH][1] + k[R_SH][1]) / 2, noseY = k[NOSE][1];
   res.shoulder_slouch = (shY - noseY) / shW;
-  const mid = ok[L_EYE] && ok[R_EYE] ? [(k[L_EYE][0] + k[R_EYE][0]) / 2, (k[L_EYE][1] + k[R_EYE][1]) / 2] : k[NOSE];
-  for (const wr of [L_WR, R_WR]) {
-    if (ok[wr] && k[wr][1] <= noseY && dist(k[wr], mid) < ratio * shW) { res.hand_near_forehead = true; break; }
-  }
   return res;
-}
-export class ConsecutiveFrames {
-  constructor(n) { this.n = Math.max(1, n); this.run = 0; }
-  update(v) { this.run = v ? this.run + 1 : 0; return this.run >= this.n; }
 }
 
 // ---------- src/analysis/feature_extractor.py ----------
@@ -69,7 +61,7 @@ export function extractFeatures(ts, lm, faces, pose, cfg) {
   const P = pose && pose.person_found ? pose : null;
   const f = {
     ts, user_present: !!(L || P), ear_mean: null, face_size_ratio: null, nose_xy: null,
-    det_available: false, eye_closed_yolo: 0, yawn: 0, hand_to_forehead: false, shoulder_slouch: null,
+    det_available: false, eye_closed_yolo: 0, yawn: 0, shoulder_slouch: null,
   };
   if (L) { f.ear_mean = L.ear_mean; f.face_size_ratio = L.face_size_ratio; f.nose_xy = L.nose_xy; f.mar = L.mar; }
   if (faces) {
@@ -80,7 +72,6 @@ export function extractFeatures(ts, lm, faces, pose, cfg) {
     f.yawn = L.mar > cfg.landmark.mar_yawn ? 1 : 0;
   }
   if (P) {
-    f.hand_to_forehead = P.hand_near_forehead;
     f.shoulder_slouch = P.shoulder_slouch;
     if (!f.nose_xy) f.nose_xy = P.nose_xy;
   }
@@ -112,19 +103,16 @@ export class SlidingWindow {
     this.cfg = cfg; this.span = cfg.window.short_sec; this.thr = thr;
     this.blinkMin = cfg.ear.blink_min_ms / 1000; this.micro = cfg.ear.microsleep_ms / 1000;
     this.yawnMin = cfg.window.yawn_min_sec; this.yawnDeb = cfg.window.yawn_debounce_sec;
-    this.samples = []; this.lastYawn = -Infinity; this.counted = []; this.handPrev = false;
-    this.totalYawns = 0; this.totalHand = 0;
+    this.samples = []; this.lastYawn = -Infinity; this.counted = [];
+    this.totalYawns = 0;
   }
   add(f) {
     const s = {
       ts: f.ts, present: f.user_present,
       closed: f.user_present ? eyeClosed(f, this.thr, this.cfg) : null,
       yawn: f.user_present && f.yawn > ACTIVE,
-      hand: f.user_present && f.hand_to_forehead,
       nose: f.user_present ? f.nose_xy : null,
     };
-    if (s.hand && !this.handPrev) this.totalHand++;
-    this.handPrev = s.hand;
     this.samples.push(s);
     const cut = f.ts - this.span;
     while (this.samples.length && this.samples[0].ts < cut) this.samples.shift();
@@ -141,7 +129,7 @@ export class SlidingWindow {
   }
   stats(now) {
     const S = this.samples;
-    if (!S.length) return { span_sec: 0, present_ratio: 0, perclos: 0, blink_rate: null, yawn_count: 0, hand_forehead_count: 0, trajectory_motion: 0, eyes_closed_now: false };
+    if (!S.length) return { span_sec: 0, present_ratio: 0, perclos: 0, blink_rate: null, yawn_count: 0, trajectory_motion: 0, eyes_closed_now: false };
     const span = Math.max(1e-6, Math.min(this.span, now - S[0].ts));
     const present = S.filter((s) => s.present);
     const presentRatio = present.length / S.length;
@@ -157,7 +145,7 @@ export class SlidingWindow {
     }
     return {
       span_sec: span, present_ratio: presentRatio, perclos: Math.min(1, perclos), blink_rate: blinkRate,
-      yawn_count: this.updateYawns(S, now), hand_forehead_count: runs(S, "hand", now).length,
+      yawn_count: this.updateYawns(S, now),
       trajectory_motion: motion, eyes_closed_now: !!S[S.length - 1].closed,
     };
   }
@@ -169,7 +157,7 @@ export function normalizedIndicators(st, cfg) {
   const blinkAbn = st.blink_rate == null ? 0 : Math.max(0, lo - st.blink_rate, st.blink_rate - hi);
   return {
     perclos: clamp01(st.perclos / n.perclos), yawn: clamp01(st.yawn_count / n.yawn),
-    hand: clamp01(st.hand_forehead_count / n.hand), blink: clamp01(blinkAbn / n.blink),
+    blink: clamp01(blinkAbn / n.blink),
     motion: clamp01(st.trajectory_motion / n.motion),
   };
 }

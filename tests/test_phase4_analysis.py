@@ -87,12 +87,10 @@ def test_yawn_not_double_counted_across_ticks() -> None:
     assert win.stats(t).yawn_count == 1
 
 
-def test_hand_count_and_motion() -> None:
+def test_motion_zero_for_still_head() -> None:
     win = SlidingWindow(CFG, 0.21)
-    end = feed(win, 0.0, 40.0, hand_to_forehead=lambda t: t % 10 < 2)
-    st = win.stats(end)
-    assert st.hand_forehead_count == 4
-    assert st.trajectory_motion == pytest.approx(0.0)
+    end = feed(win, 0.0, 40.0)
+    assert win.stats(end).trajectory_motion == pytest.approx(0.0)
 
 
 def test_window_drops_old_samples() -> None:
@@ -106,27 +104,26 @@ def test_window_drops_old_samples() -> None:
 
 def stats(**kw) -> WindowStats:
     base = dict(span_sec=60, present_ratio=1.0, perclos=0.0, blink_rate=17.0, yawn_count=0,
-                hand_forehead_ratio=0.0, hand_forehead_count=0, trajectory_motion=0.0, eyes_closed_now=False)
+                trajectory_motion=0.0, eyes_closed_now=False)
     base.update(kw)
     return WindowStats(**base)
 
 
 def test_normalization_matches_spec_table() -> None:
-    n = normalized_indicators(stats(perclos=0.15, yawn_count=6, hand_forehead_count=2,
-                                    blink_rate=35, trajectory_motion=0.025), CFG)
-    assert n == pytest.approx({"perclos": 0.5, "yawn": 1.0, "hand": 0.5, "blink": 1.0, "motion": 0.5})
+    n = normalized_indicators(stats(perclos=0.15, yawn_count=6, blink_rate=35, trajectory_motion=0.025), CFG)
+    assert n == pytest.approx({"perclos": 0.5, "yawn": 1.0, "blink": 1.0, "motion": 0.5})
     assert blink_abnormality(17, (15, 20)) == 0 and blink_abnormality(5, (15, 20)) == 10 and blink_abnormality(None, (15, 20)) == 0
 
 
 def test_max_score_is_100_and_weights_sum() -> None:
     sc = StressScorer(CFG)
-    raw, comp = sc.raw_score(stats(perclos=1, yawn_count=9, hand_forehead_count=9, blink_rate=60, trajectory_motion=1))
+    raw, comp = sc.raw_score(stats(perclos=1, yawn_count=9, blink_rate=60, trajectory_motion=1))
     assert raw == pytest.approx(100.0) and sum(comp.values()) == pytest.approx(100.0)
 
 
 def test_ema_smoothing() -> None:
     sc = StressScorer(CFG)
-    high = stats(perclos=0.3, yawn_count=3, hand_forehead_count=4)
+    high = stats(perclos=0.3, yawn_count=3)
     s1 = sc.update(stats(), 0.0)
     s2 = sc.update(high, 1.0)
     assert s1.score == 0.0
@@ -136,10 +133,10 @@ def test_ema_smoothing() -> None:
 def test_hysteresis_up_and_down() -> None:
     sc = StressScorer(CFG)
     sc.alpha = 1.0  # no smoothing: isolate the hysteresis
-    high = stats(perclos=0.3, yawn_count=3, hand_forehead_count=4)  # 80
+    high = stats(perclos=0.3, yawn_count=3)  # 75
     levels = [sc.update(high, float(t)).level for t in range(0, 25)]
     assert levels[19] == "rendah" and levels[20] == "tinggi"  # needs 20 s above the threshold
-    low_ok = stats(perclos=0.15)  # 17.5 points: below 35 - 5
+    low_ok = stats(perclos=0.15)  # 22 points: below 35 - 5
     down = [sc.update(low_ok, 25.0 + t).level for t in range(0, 35)]
     assert down[29] == "tinggi" and down[30] == "rendah"  # needs 30 s below threshold - margin
 
@@ -284,11 +281,11 @@ def test_replay_sample_reaches_high_level_and_presence(tmp_path: Path) -> None:
 
 def test_monotonic_counters_for_event_logging() -> None:
     win = SlidingWindow(CFG, 0.21)
-    t = feed(win, 0.0, 30.0, yawn=lambda t: 1.0 if t < 1.5 else 0.0, hand_to_forehead=lambda t: t % 10 < 2)
+    t = feed(win, 0.0, 30.0, yawn=lambda t: 1.0 if t < 1.5 else 0.0)
     win.stats(t)
     t = feed(win, t, 70.0)  # old samples leave the window, counters stay
     win.stats(t)
-    assert win.total_yawns == 1 and win.total_hand_episodes == 3
+    assert win.total_yawns == 1
 
 
 def test_feature_extractor_landmark_classes_with_yolo() -> None:

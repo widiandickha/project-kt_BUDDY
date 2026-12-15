@@ -24,3 +24,16 @@ Catatan run 12 Nov 2026 (Mac Apple M4, tanpa model YOLO wajah, sumber 736 frame 
 - Baris "tanpa batas" diukur bersamaan dengan uji ketahanan, jadi angkanya kurang mewakili.
 - Uji ketahanan 10 menit (aplikasi penuh, offscreen): RSS stabil ±600 MB (tidak ada kebocoran), CPU 15–26%, 0 error.
   Uji 1 jam dengan webcam asli dilakukan oleh pengguna (lihat failure_tests.md).
+| 2026-12-15 19:05 | Windows AMD64 | cpu | 480 | ya | frame_manual | 12 | 10.9 | 52 / 73 | 712 | 495 | 752 / 1273 |
+| 2026-12-15 19:06 | Windows AMD64 | cpu | 480 | tidak | frame_manual | 12 | 11.3 | 31 / 38 | 710 | 456 | 731 / 1238 |
+| 2026-12-15 19:39 | Windows AMD64 | cpu | 480 | ya | seq002 | 12 | 11.2 | 33 / 38 | 124 | 459 | 733 / 1238 |
+| 2026-12-15 19:40 | Windows AMD64 | cpu | 480 | tidak | seq002 | 12 | 11.9 | 7 / 9 | 15 | 291 | 707 / 1209 |
+
+Catatan run 15 Des 2026 (laptop Windows 11, AMD Ryzen 7 8840HS, grafis terintegrasi, inferensi CPU, imgsz 480, batas 12 FPS,
+sumber 1.232 frame nthu-002 dari data/frame_manual, 30 detik):
+- Konfigurasi versi yang dievaluasi (pose aktif, OpenMP default): tanpa detektor 11,3 FPS, 33/40 ms, CPU 716%, 457 MB;
+  dengan detektor 11,2 FPS, 59/65 ms, CPU 733%, 496 MB (diukur dengan skrip probe, bukan baris tabel di atas).
+- Penyebab CPU ~700%: thread OpenMP PyTorch berputar menunggu (busy-wait). OMP_WAIT_POLICY=PASSIVE menurunkannya ke ~120%
+  tanpa menurunkan FPS; torch.set_num_threads dan OMP_NUM_THREADS saja tidak berpengaruh.
+- Konfigurasi sekarang (D-037: pose mati, OMP_WAIT_POLICY=PASSIVE di src/__init__.py): dua baris 2026-12-15 19:39 dan 19:40 di tabel.
+  Tanpa detektor CPU 15% (memenuhi batas 40%); dengan detektor 124%.

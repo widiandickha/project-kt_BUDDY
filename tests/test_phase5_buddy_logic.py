@@ -199,8 +199,8 @@ def test_mapper_levels_calm_and_burnout() -> None:
 
 def test_mapper_sleepy_edge() -> None:
     m = BuddyEventMapper(CFG)
-    assert [e.kind for e in m.on_snapshot(snap(0, perclos=20.0))] == ["sleepy"]  # 20/30 >= 0.5
-    assert m.on_snapshot(snap(1, perclos=20.0)) == []
+    assert [e.kind for e in m.on_snapshot(snap(0, perclos=25.0))] == ["sleepy"]  # 25/44 >= 0.5
+    assert m.on_snapshot(snap(1, perclos=25.0)) == []
 
 
 def test_mapper_presence_and_celebrate() -> None:

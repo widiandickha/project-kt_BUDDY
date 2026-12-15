@@ -244,7 +244,8 @@ def run_pipeline(args: argparse.Namespace) -> PipelineResult:
     if args.imgsz:
         cfg["inference"]["imgsz"] = args.imgsz
     cfg["inference"]["device"] = device
-    ear, pose = EarCalculator(cfg), PoseEstimator(cfg, device=device)
+    ear = EarCalculator(cfg)
+    pose = PoseEstimator(cfg, device=device) if cfg["pose"].get("enabled", True) else None
     face = None
     if resolve_path(cfg["det"]["model"]).exists():
         from src.detection.face_detector import FaceDetector
@@ -282,7 +283,7 @@ def run_pipeline(args: argparse.Namespace) -> PipelineResult:
                 continue
             t0 = time.perf_counter()
             lm = ear.process(fr.image, fr.ts)
-            pr = pose.process(fr.image)
+            pr = pose.process(fr.image) if pose is not None else None
             faces = face.predict(fr.image) if face is not None else None
             extractor.extract(time.time(), lm, faces, pr)
             lat.append((time.perf_counter() - t0) * 1000.0)

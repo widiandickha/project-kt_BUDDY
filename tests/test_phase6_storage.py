@@ -148,13 +148,15 @@ def test_insights() -> None:
     assert "1 dari 4 saran" in text and "burnout" in text and "Belum ada istirahat" in text
 
 
-def test_demo_data_and_dashboard(qapp, tmp_path: Path) -> None:
+def test_demo_data_and_dashboard(qapp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from PySide6.QtCore import QDate
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+
     from src.ui.dashboard import Dashboard
 
     repo = Repository(Database(tmp_path / "demo.db"))
     fill_demo_data(repo, DAY, days=3)
     w = Dashboard(repo, CFG)
-    from PySide6.QtCore import QDate
 
     w.date_edit.setDate(QDate(DAY.year, DAY.month, DAY.day))
     assert w.today is not None and w.today.work_minutes > 300 and w.today.break_count > 0
@@ -162,3 +164,14 @@ def test_demo_data_and_dashboard(qapp, tmp_path: Path) -> None:
     assert w.insights.count() >= 1
     files = w.export_csv(tmp_path / "export")
     assert len(files) == 4 and all(f.exists() for f in files)
+
+    # Clicking the UI button directly passes checked=False; ensure it opens the folder dialog & writes headers
+    ui_export_dir = tmp_path / "ui_export"
+    notices: list[str] = []
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a, **k: str(ui_export_dir))
+    monkeypatch.setattr(QMessageBox, "information", lambda _p, title, text: notices.append(f"{title}: {text}"))
+    w.export_btn.click()
+    exported = sorted(p.name for p in ui_export_dir.glob("*.csv"))
+    assert len(exported) == 4 and notices
+    stress_rows = list(csv.reader((ui_export_dir / f"stress_log_{DAY.isoformat()}.csv").open(encoding="utf-8")))
+    assert "furrow_ratio" not in stress_rows[0] and stress_rows[0][-1] == "waktu" and len(stress_rows) > 1

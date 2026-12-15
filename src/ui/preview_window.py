@@ -41,7 +41,6 @@ def indicators(frame: Any, calibration: Any, cfg: dict[str, Any], snapshot: Any 
     closed = eye_closed(f, calibration.ear_threshold, cfg) if f.user_present else None
     out["mata"] = ("–", theme.TEXT_2) if closed is None else (("TERTUTUP", BAD) if closed else ("terbuka", OK))
     out["menguap"] = ("YA", WARN) if f.yawn >= 0.5 else ("tidak", OK)
-    out["tangan"] = ("di dahi", WARN) if f.hand_to_forehead else ("tidak", OK)
     h = cfg["habit"]
     if f.shoulder_slouch is None:
         out["postur"] = ("–", theme.TEXT_2)

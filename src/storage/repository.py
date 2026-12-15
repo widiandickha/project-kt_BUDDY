@@ -8,6 +8,7 @@ import json
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -152,18 +153,37 @@ class Repository:
     # -- export ----------------------------------------------------------------------------
     def export_csv(self, table: str, path: Path, start: float | None = None, end: float | None = None) -> int:
         """Write a table (optionally a time range) to CSV; returns the row count."""
-        allowed = {"stress_log", "events", "advice_log", "daily_summary"}
-        if table not in allowed:
+        queries = {
+            "stress_log": "SELECT ts, session_id, score, level, perclos, blink_rate, yawn_count, hand_count, user_present FROM stress_log",
+            "events": "SELECT ts, session_id, type, severity, detail FROM events",
+            "advice_log": "SELECT ts, message_key, expression, response FROM advice_log",
+            "daily_summary": "SELECT * FROM daily_summary",
+        }
+        if table not in queries:
             raise ValueError(f"Tabel tidak bisa diekspor: {table}")
-        sql, params = f"SELECT * FROM {table}", []  # noqa: S608
-        if start is not None and end is not None and table != "daily_summary":
-            sql += " WHERE ts >= ? AND ts < ?"
-            params = [start, end]
-        rows = self.db.query(sql, params)
+        sql = queries[table]
+        params: list[Any] = []
+        if table == "daily_summary":
+            sql += " ORDER BY date"
+        else:
+            if start is not None and end is not None:
+                sql += " WHERE ts >= ? AND ts < ?"
+                params = [start, end]
+            sql += " ORDER BY ts"
+        with self.db.lock:
+            cur = self.db.conn.execute(sql, params)
+            headers = [d[0] for d in (cur.description or ())]
+            rows = cur.fetchall()
+        has_ts = "ts" in headers
+        out_headers = [*headers, "waktu"] if has_ts else headers
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
-            if rows:
-                w.writerow(rows[0].keys())
-                w.writerows([tuple(r) for r in rows])
+            w.writerow(out_headers)
+            for r in rows:
+                vals = list(tuple(r))
+                if has_ts:
+                    ts_val = r["ts"]
+                    vals.append(datetime.fromtimestamp(float(ts_val)).strftime("%Y-%m-%d %H:%M:%S") if ts_val is not None else "")
+                w.writerow(vals)
         return len(rows)

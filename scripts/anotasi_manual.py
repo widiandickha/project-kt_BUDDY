@@ -107,10 +107,22 @@ def wait_key() -> int:
             return ord("q")
 
 
+SAMPLE_N = 400  # sampel acak yang sama untuk semua penilai; cukup untuk kappa dan akurasi (IK 95% sekitar ±3 poin)
+
+
+def sample_names(names) -> list[str]:
+    """Sampel acak tetap SAMPLE_N frame dari daftar evaluasi (sama di setiap komputer)."""
+    pool = sorted(names)
+    random.Random("sampel-mata-400").shuffle(pool)
+    return sorted(pool[:SAMPLE_N])
+
+
 def label(images: dict[str, Path], rater: str) -> None:
-    order = sorted(images)
-    random.Random(42).shuffle(order)  # urutan acak agar penilai tidak terbawa frame sebelumnya
-    labels = read_labels(rater)
+    order = sample_names(images)
+    # urutan acak; A tetap memakai urutan lama (42), penilai lain mendapat urutan berbeda
+    # agar pelabelan ulang oleh orang yang sama tidak mengikuti urutan yang sudah diingat
+    random.Random(42 if rater == "A" else f"urutan-{rater}").shuffle(order)
+    labels = {k: v for k, v in read_labels(rater).items() if k in order}
     history: list[str] = []
     keys = {ord("t"): "tertutup", ord("b"): "terbuka", ord("s"): "ragu"}
     while True:

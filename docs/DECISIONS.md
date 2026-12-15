@@ -302,6 +302,18 @@ Keputusan yang diambil saat spesifikasi ambigu atau saat kode menyimpang dari sp
 - **Keputusan:** laporan, artikel, dan presentasi dibuat oleh `scripts/build_laporan.js`, `scripts/build_artikel.js`, dan `scripts/build_ppt.js`, yang membaca angka langsung dari `docs/eval/`. PDF diekspor dengan Word/PowerPoint (`scripts/export_pdf.applescript`) supaya daftar isi dan font sama dengan yang dilihat dosen.
 - **Akibat:** isian manual di Word (sampul, nama penulis) tertimpa bila dokumen dibangun ulang, jadi isian itu dikerjakan paling akhir. Panduan ada di `docs/pengumpulan/README.md`.
 
+### D-036 · Deteksi tangan ke dahi dihapus
+
+- **Alasan:** pada dua sesi uji kejadian berskenario, aturan tangan ke dahi mencocokkan 0 dari 6 gerakan (1 dari 6 dengan jendela lebar). Dari keypoint yang tersimpan, saat telapak di dahi pergelangan tangan sering di luar batas 0,45 × lebar bahu atau di bawah hidung, sedangkan batas yang lebih longgar ikut memicu saat tangan di dekat wajah tanpa menyentuh dahi.
+- **Perubahan:** aturan dihapus dari `pose_estimator.py`, fitur, jendela analisis, skor, pipeline, pratinjau, demo web, perekam uji, dan evaluator. Bobotnya (0,20) dibagi proporsional ke indikator lain: PERCLOS 0,44, menguap 0,31, kedip 0,19, gerak kepala 0,06. Kolom `hand_count` di basis data dibiarkan (diisi 0) agar basis data lama tetap terbaca.
+- **Dampak:** studi pengguna 28 responden dan uji kejadian dijalankan dengan versi lama yang masih memakai tangan ke dahi; angka di artikel berasal dari versi itu. Bobot baru belum diuji pada pengguna.
+
+### D-037 · Model pose dimatikan dan thread OpenMP menunggu pasif
+
+- **Alasan:** setelah D-036, pose hanya dipakai pengingat postur yang tidak dievaluasi, tetapi menggandakan latensi inferensi (59 menjadi 33 ms tanpa pose di laptop Windows Ryzen 7 8840HS). Beban CPU ~710% di laptop itu berasal dari thread OpenMP PyTorch yang berputar saat menganggur (busy-wait); `OMP_WAIT_POLICY=PASSIVE` menurunkannya ke ~120% pada FPS yang sama, sedangkan `torch.set_num_threads` dan `OMP_NUM_THREADS` tidak berpengaruh.
+- **Perubahan:** `pose.enabled: false` di `config.yaml`; `default_models` dan `scripts/benchmark_fps.py` tidak memuat pose bila mati; `src/__init__.py` menyetel `OMP_WAIT_POLICY=PASSIVE` (nilai dari lingkungan tetap dihormati). Pengingat postur bungkuk tidak aktif tanpa pose; pengingat jarak layar tetap jalan karena memakai landmark wajah, dan kehadiran pengguna kini hanya dari landmark. Demo web tidak diubah.
+- **Dampak:** dengan detektor, CPU 733% → 124%; tanpa detektor 15%. Angka di `docs/eval/performance.md`.
+
 ## Catatan untuk FASE 2: dataset yang tersedia
 
 Tiga dataset Kaggle yang dimiliki tim:

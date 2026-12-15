@@ -1,7 +1,7 @@
 // Inferensi di browser: MediaPipe Face Landmarker (EAR/MAR), YOLOv8n wajah 3 kelas (ONNX) dan
 // YOLOv8n-pose (ONNX). Setara src/detection/*.py. Frame hanya ada di memori browser.
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-import { analyzeKeypoints, measureLandmarks, ConsecutiveFrames } from "./analysis.js";
+import { analyzeKeypoints, measureLandmarks } from "./analysis.js";
 
 const ort = window.ort;
 const CLASS_NAMES = ["mata_tertutup", "mata_terbuka", "menguap"]; // kelas ke-4 lama (kerutan_dahi) diabaikan, sama seperti aplikasi
@@ -27,7 +27,6 @@ export class Detector {
     this.cfg = cfg;
     this.faceSize = cfg.inference.imgsz;
     this.poseSize = cfg.web.pose_imgsz;
-    this.hand = new ConsecutiveFrames(cfg.pose.hand_min_frames);
     this.frame = document.createElement("canvas");
     this.fctx = this.frame.getContext("2d", { willReadFrequently: true });
     this.lb = document.createElement("canvas");
@@ -88,14 +87,12 @@ export class Detector {
       const a = d[2 * N + i] * d[3 * N + i];
       if (a > bestA) { bestA = a; bestI = i; }
     }
-    if (bestI < 0) { this.hand.update(false); return { person_found: false }; }
+    if (bestI < 0) return { person_found: false };
     const k = [];
     for (let j = 0; j < 17; j++) {
       k.push([(d[(5 + 3 * j) * N + bestI] - left) / s, (d[(6 + 3 * j) * N + bestI] - top) / s, d[(7 + 3 * j) * N + bestI]]);
     }
-    const res = analyzeKeypoints(k, W, H, this.cfg);
-    res.hand_near_forehead = this.hand.update(res.hand_near_forehead);
-    return res;
+    return analyzeKeypoints(k, W, H, this.cfg);
   }
 
   prep(size, gray) {

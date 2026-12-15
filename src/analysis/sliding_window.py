@@ -2,7 +2,7 @@
 
 Per window: PERCLOS (only closures >= ear.microsleep_ms count), blink rate (closures between
 blink_min_ms and microsleep_ms), yawn count (>= yawn_min_sec, debounced),
-hand-to-forehead ratio/count, and trajectory motion (std of the nose position).
+and trajectory motion (std of the nose position).
 """
 
 from __future__ import annotations
@@ -43,7 +43,6 @@ class _Sample:
     present: bool
     closed: bool | None
     yawn: bool
-    hand: bool
     nose: tuple[float, float] | None
 
 
@@ -56,8 +55,6 @@ class WindowStats:
     perclos: float
     blink_rate: float | None
     yawn_count: int
-    hand_forehead_ratio: float
-    hand_forehead_count: int
     trajectory_motion: float
     eyes_closed_now: bool
 
@@ -94,9 +91,7 @@ class SlidingWindow:
         self._lock = threading.Lock()
         self._last_yawn_counted: float = float("-inf")
         self._counted_yawns: deque[float] = deque()
-        self._hand_prev = False
         self.total_yawns = 0          # monotonic counters, used to log events (FASE 7)
-        self.total_hand_episodes = 0
 
     def set_threshold(self, ear_threshold: float) -> None:
         """Use a newly calibrated EAR threshold."""
@@ -109,12 +104,8 @@ class SlidingWindow:
             present=f.user_present,
             closed=eye_closed(f, self.ear_threshold, self.cfg) if f.user_present else None,
             yawn=f.user_present and f.yawn > ACTIVE,
-            hand=f.user_present and f.hand_to_forehead,
             nose=f.nose_xy if f.user_present else None,
         )
-        if s.hand and not self._hand_prev:
-            self.total_hand_episodes += 1
-        self._hand_prev = s.hand
         with self._lock:
             self._samples.append(s)
             cutoff = f.ts - self.span
@@ -138,7 +129,7 @@ class SlidingWindow:
         with self._lock:
             samples = list(self._samples)
         if not samples:
-            return WindowStats(0.0, 0.0, 0.0, None, 0, 0.0, 0, 0.0, False)
+            return WindowStats(0.0, 0.0, 0.0, None, 0, 0.0, False)
         span = max(1e-6, min(self.span, now - samples[0].ts))
         present = [s for s in samples if s.present]
         present_ratio = len(present) / len(samples)
@@ -149,10 +140,6 @@ class SlidingWindow:
         min_span = float(self.cfg["score"]["min_window_sec"])
         blink_rate = blinks * 60.0 / span if span >= min_span and present_ratio > 0 else None
 
-        def time_ratio(attr: str) -> float:
-            return min(1.0, sum(d for _, d in _runs(samples, attr, now)) / span)
-
-        hand_runs = _runs(samples, "hand", now)
         noses = np.array([s.nose for s in present if s.nose is not None], dtype=np.float64)
         motion = float(noses.std(axis=0).mean()) if len(noses) >= 3 else 0.0
         return WindowStats(
@@ -161,8 +148,6 @@ class SlidingWindow:
             perclos=min(1.0, perclos),
             blink_rate=blink_rate,
             yawn_count=self._update_yawns(samples, now),
-            hand_forehead_ratio=time_ratio("hand"),
-            hand_forehead_count=len(hand_runs),
             trajectory_motion=motion,
             eyes_closed_now=bool(samples[-1].closed),
         )

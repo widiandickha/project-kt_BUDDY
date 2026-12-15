@@ -1,6 +1,6 @@
 """Runtime orchestration (spec FASE 7):
 
-    CaptureThread -> InferenceThread (landmarks + pose + optional YOLO -> FrameFeatures)
+    CaptureThread -> InferenceThread (landmarks + optional YOLO + optional pose -> FrameFeatures)
                   -> AnalysisEngine (window, score, habits, burnout)  [tick once per second]
                   -> EventBus / BuddyEventMapper -> Buddy UI, and DbWriter -> SQLite
 
@@ -54,12 +54,12 @@ class Models:
     """Detectors used by the inference thread."""
 
     ear: Any
-    pose: Any
+    pose: Any | None
     face: Any | None
 
 
 def default_models(cfg: dict[str, Any]) -> Models:
-    """Create MediaPipe + pose (+ YOLO face when models/best.pt exists)."""
+    """Create MediaPipe (+ YOLO face when models/best.pt exists, + pose when pose.enabled)."""
     from src.detection.ear_calculator import EarCalculator
     from src.detection.pose_estimator import PoseEstimator
 
@@ -71,7 +71,8 @@ def default_models(cfg: dict[str, Any]) -> Models:
         logger.info("YOLO wajah dipakai: %s", cfg["det"]["model"])
     else:
         logger.info("models/best.pt belum ada: memakai landmark MediaPipe saja (D-016)")
-    return Models(EarCalculator(cfg), PoseEstimator(cfg), face)
+    pose = PoseEstimator(cfg) if cfg["pose"].get("enabled", True) else None
+    return Models(EarCalculator(cfg), pose, face)
 
 
 class InferenceThread(threading.Thread):
@@ -147,7 +148,7 @@ class InferenceThread(threading.Thread):
             try:
                 self.frames += 1
                 lm = models.ear.process(frame.image, frame.ts)
-                if pose_res is None or self.frames % self.pose_every == 0:
+                if models.pose is not None and (pose_res is None or self.frames % self.pose_every == 0):
                     pose_res = models.pose.process(frame.image)
                 if models.face is not None and (faces is None or self.frames % self.det_every == 0):
                     faces = models.face.predict(frame.image)
@@ -218,7 +219,6 @@ class Pipeline:
         self._last_level: str | None = None
         self._burnout = False
         self._yawns = 0
-        self._hands = 0
         self._record = record_path.open("a", encoding="utf-8") if record_path else None
         self._record_lock = threading.Lock()
 
@@ -332,9 +332,7 @@ class Pipeline:
         window = self.engine.window
         for _ in range(window.total_yawns - self._yawns):
             self.repo.add_event(now, sid, "yawn", 1, {})
-        for _ in range(window.total_hand_episodes - self._hands):
-            self.repo.add_event(now, sid, "hand_to_forehead", 1, {})
-        self._yawns, self._hands = window.total_yawns, window.total_hand_episodes
+        self._yawns = window.total_yawns
         events += self.mapper.tick(now)
 
         if now - self._last_log >= self.log_every and sid is not None:
@@ -343,7 +341,7 @@ class Pipeline:
             self.repo.add_stress(StressRow(
                 ts=now, session_id=sid, score=snap.score if snap else None, level=snap.level if snap else None,
                 perclos=round(st.perclos, 4), blink_rate=None if st.blink_rate is None else round(st.blink_rate, 2),
-                yawn_count=st.yawn_count, hand_count=st.hand_forehead_count,
+                yawn_count=st.yawn_count, hand_count=0,  # kolom lama dipertahankan; tangan ke dahi sudah dihapus
                 user_present=not self.engine.habits.away and st.present_ratio > 0,
             ))
         return TickOutput(res, events)

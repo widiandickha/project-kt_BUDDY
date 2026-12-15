@@ -1,6 +1,8 @@
-"""yolov8n-pose (pretrained, no retraining) -> hand-to-forehead, shoulder slouch, head pitch (spec 4.1).
+"""yolov8n-pose (pretrained, no retraining) -> shoulder slouch, head pitch, nose position (spec 4.1).
 
-COCO keypoints: 0 nose, 1/2 eyes, 3/4 ears, 5/6 shoulders, 9/10 wrists.
+The hand-to-forehead rule was removed on 15 Dec 2026: it matched 0 of 6 scripted gestures.
+
+COCO keypoints used: 0 nose, 5/6 shoulders.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import numpy as np
 from src.core.config import resolve_path
 from src.core.device import select_device
 
-NOSE, L_EYE, R_EYE, L_SH, R_SH, L_WR, R_WR = 0, 1, 2, 5, 6, 9, 10
+NOSE, L_SH, R_SH = 0, 5, 6
 MIN_SHOULDER_PX = 1.0
 
 
@@ -23,17 +25,14 @@ class PoseResult:
 
     person_found: bool
     keypoints: np.ndarray | None = None  # (17, 3) x, y, conf in pixels
-    hand_near_forehead: bool = False     # raw, before the consecutive-frame rule
     shoulder_slouch: float | None = None
     head_pitch_proxy: float | None = None
     nose_xy: tuple[float, float] | None = None
 
 
-def analyze_keypoints(kpts: np.ndarray, width: int, height: int, min_conf: float, hand_face_ratio: float) -> PoseResult:
+def analyze_keypoints(kpts: np.ndarray, width: int, height: int, min_conf: float) -> PoseResult:
     """Pure geometry on one person's keypoints.
 
-    * hand_near_forehead: any wrist with dist(wrist, eye midpoint) < hand_face_ratio * shoulder width
-      and wrist_y <= nose_y (image y grows downward).
     * shoulder_slouch: (mean shoulder_y - nose_y) / shoulder width; smaller = head lower (D-018).
     * head_pitch_proxy: (nose_y - mean shoulder_y) / frame height.
     """
@@ -50,29 +49,7 @@ def analyze_keypoints(kpts: np.ndarray, width: int, height: int, min_conf: float
     nose_y = float(kpts[NOSE, 1])
     res.shoulder_slouch = (sh_y - nose_y) / sh_w
     res.head_pitch_proxy = (nose_y - sh_y) / height
-
-    if ok[L_EYE] and ok[R_EYE]:
-        eye_mid = (kpts[L_EYE, :2] + kpts[R_EYE, :2]) / 2.0
-    else:
-        eye_mid = kpts[NOSE, :2]
-    for wr in (L_WR, R_WR):
-        if ok[wr] and kpts[wr, 1] <= nose_y and np.linalg.norm(kpts[wr, :2] - eye_mid) < hand_face_ratio * sh_w:
-            res.hand_near_forehead = True
-            break
     return res
-
-
-class ConsecutiveFrames:
-    """True only after `min_frames` consecutive True inputs (pose.hand_min_frames)."""
-
-    def __init__(self, min_frames: int) -> None:
-        self.min_frames = max(1, min_frames)
-        self._run = 0
-
-    def update(self, value: bool) -> bool:
-        """Feed one frame; returns the debounced state."""
-        self._run = self._run + 1 if value else 0
-        return self._run >= self.min_frames
 
 
 class PoseEstimator:
@@ -85,17 +62,14 @@ class PoseEstimator:
         pose = cfg["pose"]
         self.model = YOLO(str(attempt_download_asset(str(resolve_path(pose["model"])))))
         self.min_conf = float(pose["min_kp_conf"])
-        self.hand_face_ratio = float(pose["hand_face_ratio"])
         self.imgsz = int(cfg["inference"]["imgsz"])
         self.device = select_device(device or cfg["inference"]["device"]).device
-        self._hand = ConsecutiveFrames(int(pose["hand_min_frames"]))
 
     def process(self, frame_bgr: np.ndarray) -> PoseResult:
-        """Analyze one frame (the hand rule is debounced across calls)."""
+        """Analyze one frame."""
         h, w = frame_bgr.shape[:2]
         res = self.model.predict(frame_bgr, imgsz=self.imgsz, device=self.device, verbose=False)[0]
         if res.keypoints is None or res.boxes is None or len(res.boxes) == 0:
-            self._hand.update(False)
             return PoseResult(person_found=False)
         boxes = res.boxes.xyxy.cpu().numpy()
         areas = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
@@ -103,6 +77,4 @@ class PoseEstimator:
         xy = res.keypoints.xy[i].cpu().numpy()
         conf = res.keypoints.conf[i].cpu().numpy() if res.keypoints.conf is not None else np.ones(len(xy))
         kpts = np.concatenate([xy, conf[:, None]], axis=1).astype(np.float32)
-        out = analyze_keypoints(kpts, w, h, self.min_conf, self.hand_face_ratio)
-        out.hand_near_forehead = self._hand.update(out.hand_near_forehead)
-        return out
+        return analyze_keypoints(kpts, w, h, self.min_conf)

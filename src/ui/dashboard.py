@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -392,13 +393,13 @@ class Dashboard(QWidget):
         camera_btn = QPushButton("📷 Kamera & Deteksi")
         camera_btn.setObjectName("secondary")
         camera_btn.clicked.connect(self.open_preview.emit)
-        export = QPushButton("Ekspor CSV")
-        export.clicked.connect(self.export_csv)
+        self.export_btn = QPushButton("📥 Ekspor CSV")
+        self.export_btn.clicked.connect(lambda _checked=False: self.export_csv())
         for w in (prev, self.date_edit, nxt, today, reload_):
             head.addWidget(w)
         head.addSpacing(6)
         head.addWidget(camera_btn)
-        head.addWidget(export)
+        head.addWidget(self.export_btn)
         return head
 
     def _build_hero(self) -> QHBoxLayout:
@@ -577,23 +578,49 @@ class Dashboard(QWidget):
         ax.legend(fontsize=8, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
         self.canvas_trend.draw_idle()
 
-    def export_csv(self, folder: Path | None = None) -> list[Path]:
+    def export_csv(self, folder: Path | str | None = None) -> list[Path]:
         """Export the selected day (stress_log, events, advice_log) and all daily summaries."""
-        if folder is None:
-            chosen = QFileDialog.getExistingDirectory(self, "Pilih folder ekspor")
+        interactive = folder is None or isinstance(folder, bool)
+        if interactive:
+            chosen = QFileDialog.getExistingDirectory(self, "Pilih folder tujuan ekspor CSV")
             if not chosen:
                 return []
-            folder = Path(chosen)
+            target_dir = Path(chosen)
+        else:
+            target_dir = Path(folder)
+
+        self.repo.flush()
         day = self.selected_day()
+        ds.aggregate(self.repo, day, self.cfg)
         start, end = ds.day_bounds(day)
-        out = []
-        for table in ("stress_log", "events", "advice_log"):
-            p = folder / f"{table}_{day.isoformat()}.csv"
-            self.repo.export_csv(table, p, start, end)
+        out: list[Path] = []
+        counts: dict[str, int] = {}
+        try:
+            for table in ("stress_log", "events", "advice_log"):
+                p = target_dir / f"{table}_{day.isoformat()}.csv"
+                counts[p.name] = self.repo.export_csv(table, p, start, end)
+                out.append(p)
+            p = target_dir / "daily_summary.csv"
+            counts[p.name] = self.repo.export_csv("daily_summary", p)
             out.append(p)
-        p = folder / "daily_summary.csv"
-        self.repo.export_csv("daily_summary", p)
-        out.append(p)
+        except OSError as exc:
+            if interactive:
+                QMessageBox.warning(
+                    self,
+                    "Gagal Mengekspor CSV",
+                    f"Tidak dapat menyimpan file CSV ke {target_dir}.\nPastikan file tidak sedang dibuka di Excel.\n\nDetail: {exc}",
+                )
+            else:
+                raise
+            return []
+
+        if interactive:
+            lines = "\n".join(f"• {name} ({n} baris)" for name, n in counts.items())
+            QMessageBox.information(
+                self,
+                "Ekspor CSV Berhasil",
+                f"Data berhasil diekspor ke:\n{target_dir}\n\nFile yang dibuat:\n{lines}",
+            )
         return out
 
 

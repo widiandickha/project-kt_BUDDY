@@ -59,10 +59,10 @@ def compact(d: dict) -> dict:
 
 
 def make_sample(path: Path, seed: int = 7) -> int:
-    """Write a synthetic ~8-minute scenario: normal, drowsy (long closures), 3 yawns, hand to
-    forehead, slouching, a combined fatigue peak, 20 s away, return. Returns the frame count."""
+    """Write a synthetic ~8-minute scenario: normal, drowsy (long closures), 3 yawns,
+    slouching, a combined fatigue peak, 20 s away, return. Returns the frame count."""
     rng = np.random.default_rng(seed)
-    segments = [("normal", 90), ("drowsy", 60), ("yawn", 45), ("hand", 40), ("slouch", 60), ("lelah", 120), ("away", 20), ("return", 45)]
+    segments = [("normal", 90), ("drowsy", 60), ("yawn", 45), ("slouch", 60), ("lelah", 120), ("away", 20), ("return", 45)]
     t, rows, next_blink = 0.0, [], 3.0
     dt = 1.0 / SAMPLE_FPS
     for name, dur in segments:
@@ -81,13 +81,11 @@ def make_sample(path: Path, seed: int = 7) -> int:
             mar = 0.1
             if name in ("yawn", "lelah") and (t - seg_start) % 15 < 2.0:
                 mar = 0.7  # 2 s yawn every 15 s
-            hand = name in ("hand", "lelah") and (t - seg_start) % 10 < 4.0
             slouch = 0.62 if name != "slouch" else 0.42
             f = FrameFeatures(
                 ts=SAMPLE_T0 + t, user_present=present,
                 ear_left=ear if present else None, ear_right=ear if present else None, ear_mean=ear if present else None,
                 mar=mar if present else None, yawn=1.0 if present and mar > 0.45 else 0.0,
-                hand_to_forehead=present and hand,
                 shoulder_slouch=slouch if present else None, face_size_ratio=0.30 if present else None,
                 nose_xy=(0.5 + 0.01 * math.sin(t), 0.45) if present else None,
             )
@@ -121,7 +119,7 @@ def format_row(r: TickResult, t0: float) -> str:
     score = "  -  " if snap is None else f"{snap.score:5.1f}"
     level = "-" if snap is None else snap.level
     return (f"t={r.ts - t0:6.0f}s skor={score} level={level:7s} perclos={r.stats.perclos:.2f} "
-            f"kedip/menit={blink} menguap={r.stats.yawn_count} tangan={r.stats.hand_forehead_count}"
+            f"kedip/menit={blink} menguap={r.stats.yawn_count}"
             + (f"  >> {', '.join(events)}" if events else ""))
 
 
@@ -151,11 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.csv:
         with resolve_path(args.csv).open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
-            w.writerow(["t", "score", "level", "perclos", "blink_rate", "yawn_count", "hand_count", "events"])
+            w.writerow(["t", "score", "level", "perclos", "blink_rate", "yawn_count", "events"])
             for r in results:
                 s = r.snapshot
                 w.writerow([round(r.ts - t0), s.score if s else "", s.level if s else "", round(r.stats.perclos, 3),
-                            r.stats.blink_rate, r.stats.yawn_count, r.stats.hand_forehead_count,
+                            r.stats.blink_rate, r.stats.yawn_count,
                             " ".join([p.kind for p in r.presence] + [a.kind for a in r.alerts])])
     return 0
 

@@ -34,12 +34,20 @@ def test_match_with_tolerance(ev) -> None:
     assert ev.match([5.0, 5.5], [5.2], 2.0) == (1, 1, 0)  # one label matches one detection only
 
 
+def test_match_with_asymmetric_window(ev) -> None:
+    # yawn started 2.6 s after the cue: outside ±2 s, inside the 8 s instruction segment
+    assert ev.match([22.6], [20.0], 2.0) == (0, 1, 1)
+    assert ev.match([22.6], [20.0], 2.0, 8.0) == (1, 0, 0)
+    assert ev.match([17.5], [20.0], 2.0, 8.0) == (0, 1, 1)  # too early is still a miss
+
+
+
 def test_detect_events_on_synthetic_sample(ev, tmp_path: Path) -> None:
     path = tmp_path / "s.jsonl"
     make_sample(path)
     det = ev.detect_events(list(read_features(path)), CFG, 0.21)
-    # sample: 3 yawns (+4 in the fatigue segment, debounced), drowsy closures every 8 s, hand episodes
-    assert len(det["yawn"]) >= 3 and len(det["eye_closed_long"]) >= 7 and len(det["hand_to_forehead"]) >= 4
+    # sample: 3 yawns (+4 in the fatigue segment, debounced), drowsy closures every 8 s
+    assert len(det["yawn"]) >= 3 and len(det["eye_closed_long"]) >= 7 and set(det) == {"yawn", "eye_closed_long"}
     assert all(b >= a for a, b in zip(det["yawn"], det["yawn"][1:]))
 
 
@@ -50,11 +58,13 @@ def test_short_closures_are_not_long_events(ev) -> None:
 
 def test_evaluate_and_report(ev, tmp_path: Path) -> None:
     labels = tmp_path / "l.csv"
-    labels.write_text("type,start_sec\nyawn,10\nyawn,40\nhand_to_forehead,20\n")
-    res = {r.type: r for r in ev.evaluate({"yawn": [11.0], "hand_to_forehead": [20.5, 60.0]}, ev.read_labels(labels), 2.0)}
+    # hand_to_forehead rows of old sessions are skipped: that detector was removed
+    labels.write_text("type,start_sec\nyawn,10\nyawn,40\nhand_to_forehead,20\neye_closed_long,30\n")
+    read = ev.read_labels(labels)
+    assert set(read) == {"yawn", "eye_closed_long"}
+    res = {r.type: r for r in ev.evaluate({"yawn": [11.0], "eye_closed_long": [30.5, 60.0]}, read, 2.0)}
     assert (res["yawn"].precision, res["yawn"].recall) == (1.0, 0.5)
-    assert (res["hand_to_forehead"].precision, res["hand_to_forehead"].recall) == (0.5, 1.0)
-    assert res["eye_closed_long"].precision is None
+    assert (res["eye_closed_long"].precision, res["eye_closed_long"].recall) == (0.5, 1.0)
     ev.write_report(list(res.values()), "uji", 2.0, tmp_path)
     assert "| yawn | 2 | 1 | 1 | 0 | 1 | 1.00 | 0.50 |" in (tmp_path / "events.md").read_text()
     bad = tmp_path / "b.csv"
@@ -67,7 +77,7 @@ def test_scenario_script_labels() -> None:
     ss = load_script("scenario_session")
     labels = ss.script_labels(ss.DEFAULT_SCRIPT)
     kinds = [k for k, _ in labels]
-    assert kinds.count("yawn") == 3 and kinds.count("eye_closed_long") == 3 and kinds.count("hand_to_forehead") == 3
+    assert kinds.count("yawn") == 3 and kinds.count("eye_closed_long") == 3 and "hand_to_forehead" not in kinds
     assert labels[0] == ("yawn", 20.0)
     step, left = ss.step_at(ss.DEFAULT_SCRIPT, 25.0)
     assert step.event == "yawn" and left == pytest.approx(5.0)

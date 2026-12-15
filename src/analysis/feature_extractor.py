@@ -52,7 +52,6 @@ class FeatureExtractor:
             f.yawn = self._yawn_rule(lm)
 
         if person is not None:
-            f.hand_to_forehead = person.hand_near_forehead
             f.shoulder_slouch = person.shoulder_slouch
             f.head_pitch_proxy = person.head_pitch_proxy
             f.pose_keypoints = person.keypoints

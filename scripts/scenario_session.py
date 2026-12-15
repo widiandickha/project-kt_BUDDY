@@ -6,8 +6,8 @@ Usage (only with the participant's written consent):
     python scripts/scenario_session.py --peserta p01 --out docs/eval/sesi
     python scripts/eval_events.py --features docs/eval/sesi/p01_features.jsonl --labels docs/eval/sesi/p01_labels.csv --name p01
 
-The default script (~3.5 min) contains 3 yawns, 3 long eye closures, 3 hand-to-forehead
-gestures, and talking/normal-blinking segments as negatives. Participants start each action
+The default script (~3 min) contains 3 yawns, 3 long eye closures,
+and talking/normal-blinking segments as negatives. Participants start each action
 when the instruction appears; the ±2 s tolerance of eval_events.py absorbs reaction time.
 No frame is written to disk.
 """
@@ -49,19 +49,16 @@ DEFAULT_SCRIPT: tuple[Step, ...] = (
     Step(12, "Normal"),
     Step(8, "PEJAMKAN MATA 3 detik", "eye_closed_long"),
     Step(12, "Normal"),
-    Step(8, "Letakkan TANGAN DI DAHI 3 detik", "hand_to_forehead"),
     Step(15, "BICARA: baca kalimat ini keras-keras (bukan menguap)"),
     Step(10, "MENGUAP sekarang", "yawn"),
     Step(12, "Normal"),
     Step(8, "PEJAMKAN MATA 3 detik", "eye_closed_long"),
     Step(12, "Normal, berkedip cepat beberapa kali"),
-    Step(8, "Letakkan TANGAN DI DAHI 3 detik", "hand_to_forehead"),
     Step(12, "Normal"),
     Step(10, "MENGUAP sekarang", "yawn"),
     Step(12, "Normal"),
     Step(8, "PEJAMKAN MATA 3 detik", "eye_closed_long"),
     Step(12, "Normal"),
-    Step(8, "Letakkan TANGAN DI DAHI 3 detik", "hand_to_forehead"),
     Step(15, "Normal, selesai sebentar lagi"),
 )
 
