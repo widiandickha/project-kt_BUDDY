@@ -2,3 +2,9 @@ peserta,mulai,menit_rencana,durasi_detik,frame,fps,kss_awal,kss_akhir,kacamata,k
 k01,2026-12-16 00:40,20.0,1200.1,9070,7.56,5,7,ya,ya,0.2602,0.1736,0.2255,mengetik tugas,sering menoleh
 k02,2026-12-16 13:15,15.0,900.0,8964,9.96,5,7,tidak,ya,0.0675,0.0455,0.0587,nugas,
 k03,2026-12-16 13:49,15.0,900.0,8938,9.93,3,3,tidak,ya,0.2492,0.2473,0.2484,coding,
+k04,2026-12-16 06:35,15.0,900.0,9006,10.01,7,5,tidak,gagal,0.3,0.12,0.21,membaca,sering menoleh
+k05,2026-12-16 06:52,20.0,104.4,1031,9.88,7,5,tidak,ya,0.2813,0.0312,0.1813,membaca,cahaya redup (dihentikan lebih awal)
+k06,2026-12-16 06:57,20.0,1200.0,11982,9.98,5,7,tidak,ya,0.2941,0.2712,0.2849,mengetik,sering menoleh
+k07,2026-12-16 07:20,20.0,1200.0,11960,9.97,5,7,tidak,ya,0.2347,0.221,0.2292,mengetik,
+k08,2026-12-16 08:21,15.0,900.0,8933,9.93,5,5,tidak,ya,0.2761,0.0338,0.1791,mengetik,sering menoleh
+k09,2026-12-16 08:38,15.0,900.0,9003,10.0,5,7,tidak,ya,0.2735,0.012,0.1689,mengetik tugas,sering menoleh
