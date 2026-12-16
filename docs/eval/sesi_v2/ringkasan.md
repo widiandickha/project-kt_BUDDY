@@ -12,12 +12,13 @@ Pejam lama >= 1000 ms, ambang EAR 0.210, jendela ±2 detik (ditetapkan sebelum p
 | e06 | 29.8 | 2/1/1 | 3/10/0 |
 | e07 | 29.7 | 1/2/2 | 2/7/1 |
 | e08 | 29.2 | 2/0/1 | 0/5/3 |
+| e09 | 13.1 | 1/2/2 | 2/6/1 |
 
 ## Total semua sesi
 
 | Kejadian | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|
-| yawn | 9 | 7 | 15 | 0.56 | 0.38 |
-| eye_closed_long | 13 | 53 | 11 | 0.20 | 0.54 |
+| yawn | 10 | 9 | 17 | 0.53 | 0.37 |
+| eye_closed_long | 15 | 59 | 12 | 0.20 | 0.56 |
 
-8 sesi.
+9 sesi.

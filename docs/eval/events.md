@@ -61,3 +61,10 @@ Toleransi waktu ±2 detik kecuali disebut lain.
 |---|---|---|---|---|---|---|---|---|
 | yawn | 3 | 2 | 0 | 2 | 3 | 0.00 | 0.00 | – |
 | eye_closed_long | 3 | 8 | 1 | 7 | 2 | 0.12 | 0.33 | 0.18 |
+
+## e09 (prospektif, pejam lama 1 s) (2026-12-16 23:45, jendela ±2 s, ambang EAR 0.210, 13.1 FPS)
+
+| Event | Label | Terdeteksi | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|
+| yawn | 3 | 3 | 1 | 2 | 2 | 0.33 | 0.33 | 0.33 |
+| eye_closed_long | 3 | 8 | 2 | 6 | 1 | 0.25 | 0.67 | 0.36 |

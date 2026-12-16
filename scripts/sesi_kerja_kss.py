@@ -35,6 +35,7 @@ from src.analysis.calibration import Calibration, CalibrationSession  # noqa: E4
 from src.analysis.feature_extractor import FeatureExtractor  # noqa: E402
 from src.analysis.replay import compact  # noqa: E402
 from src.core.config import load_config, resolve_path  # noqa: E402
+from scripts.pratinjau_kamera import Pratinjau, framing_check, scaled  # noqa: E402
 
 KSS_TEXT = """Karolinska Sleepiness Scale - pilih angka yang paling sesuai dengan keadaan Anda SEKARANG:
   1  sangat waspada
@@ -61,7 +62,7 @@ def ask_kss(prompt: str, reader=input) -> int:
 
 
 def status_image(lines: list[str], width: int = 560) -> np.ndarray:
-    """Small text-only window (the camera image is not shown, so it does not distract)."""
+    """Text strip shown above the small camera preview."""
     img = np.full((28 + 26 * len(lines), width, 3), 30, np.uint8)
     for i, line in enumerate(lines):
         cv2.putText(img, line, (12, 30 + 26 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (235, 235, 235), 1, cv2.LINE_AA)
@@ -122,12 +123,23 @@ def main(argv: list[str] | None = None) -> int:
         lm = models.ear.process(frame, time.monotonic())
         faces = models.face.predict(frame) if models.face is not None else None
         pose = models.pose.process(frame) if models.pose is not None else None
-        return extractor.extract(now, lm, faces, pose)
+        return extractor.extract(now, lm, faces, pose), lm, faces
+
+    view = Pratinjau(cfg)
+
+    def checker(calibration: Calibration):
+        ext = FeatureExtractor(cfg, calibration)  # terpisah: frame cek posisi tidak direkam
+        return lambda frame, now: frame_features(ext, frame, now)
 
     win = "Stress Buddy - sesi kerja (q = berhenti)"
     try:
         # 1) personal calibration, same rule as the application wizard
-        input("\nKalibrasi 20 detik: lihat layar dengan mata terbuka biasa; saat diminta, pejamkan mata 5 detik. Tekan Enter untuk mulai...")
+        print("\nAtur posisi di jendela kamera sampai bar bawah HIJAU, lalu tekan Enter di jendela itu.\n"
+              "Kalibrasi 20 detik: lihat layar dengan mata terbuka biasa; saat diminta, pejamkan mata 5 detik.")
+        if not framing_check(cap, checker(Calibration.default(cfg)), view, Calibration.default(cfg), win,
+                             "Cek posisi, lalu ENTER untuk kalibrasi"):
+            print("Dibatalkan sebelum mulai; tidak ada data yang disimpan.")
+            return 1
         session = CalibrationSession(cfg, time.time())
         extractor = FeatureExtractor(cfg, Calibration.default(cfg))
         while True:
@@ -138,9 +150,14 @@ def main(argv: list[str] | None = None) -> int:
             ph = session.phase(now)
             if ph == "done":
                 break
-            session.add(frame_features(extractor, cv2.flip(frame, 1), now))
+            frame = cv2.flip(frame, 1)
+            f, lm, faces = frame_features(extractor, frame, now)
+            session.add(f)
+            view.tick()
             text = "Mata terbuka biasa, lihat layar" if ph == "open" else "PEJAMKAN MATA sekarang"
-            cv2.imshow(win, status_image([f"Kalibrasi: {text}", f"{session.progress(now) * 100:3.0f}%"]))
+            img, _ = view.render(frame, f, lm, faces, Calibration.default(cfg),
+                                 [f"Kalibrasi: {text}  ({session.progress(now) * 100:3.0f}%)"], highlight=ph != "open")
+            cv2.imshow(win, img)
             cv2.waitKey(1)
         calib = session.result()
         calib_ok = calib is not None
@@ -150,8 +167,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Ambang EAR: {calib.ear_threshold:.3f}")
 
         # 2) work session at the application's frame-rate cap
-        input(f"\nSesi kerja {args.menit:g} menit. Bekerjalah seperti biasa; tidak perlu memejam atau menguap dengan sengaja.\n"
-              "Jendela kecil hanya menampilkan sisa waktu. Tekan Enter untuk mulai...")
+        print(f"\nSesi kerja {args.menit:g} menit. Bekerjalah seperti biasa; tidak perlu memejam atau menguap dengan sengaja.\n"
+              "Jendela kecil menampilkan sisa waktu dan posisi wajah. Tekan Enter di jendela kamera untuk mulai.")
+        if not framing_check(cap, checker(calib), view, calib, win, "Kalibrasi selesai - ENTER untuk mulai sesi"):
+            print("Dibatalkan sebelum sesi kerja; tidak ada data yang disimpan.")
+            return 1
         extractor = FeatureExtractor(cfg, calib)
         min_dt = 1.0 / float(cfg["inference"]["target_fps"])
         total = args.menit * 60.0
@@ -164,13 +184,17 @@ def main(argv: list[str] | None = None) -> int:
                 if not ok or now - last < min_dt:
                     continue
                 last = now
-                f = frame_features(extractor, cv2.flip(frame, 1), now)
+                frame = cv2.flip(frame, 1)
+                f, lm, faces = frame_features(extractor, frame, now)
+                view.tick()
                 fh.write(json.dumps(compact(f.to_dict()), separators=(",", ":")) + "\n")
                 frames += 1
                 if frames % 6 == 0:
                     left = total - (now - start)
-                    cv2.imshow(win, status_image([f"Sesi kerja berjalan - sisa {int(left // 60):02d}:{int(left % 60):02d}",
-                                                  "Bekerja seperti biasa. Kamera hanya menyimpan angka."]))
+                    img, _ = view.render(frame, f, lm, faces, calib,
+                                         [f"Sesi kerja berjalan - sisa {int(left // 60):02d}:{int(left % 60):02d}",
+                                          "Bekerja seperti biasa. Kamera hanya menyimpan angka."])
+                    cv2.imshow(win, scaled(img, 0.6))  # kecil supaya tidak menutupi pekerjaan
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     stopped = True
                     break

@@ -34,6 +34,7 @@ from src.analysis.calibration import Calibration  # noqa: E402
 from src.analysis.feature_extractor import FeatureExtractor  # noqa: E402
 from src.analysis.replay import compact  # noqa: E402
 from src.core.config import load_config, resolve_path  # noqa: E402
+from scripts.pratinjau_kamera import Pratinjau, framing_check  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -105,10 +106,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = resolve_path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     feat_path, label_path = out_dir / f"{args.peserta}_features.jsonl", out_dir / f"{args.peserta}_labels.csv"
-    with label_path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["type", "start_sec"])
-        w.writerows(script_labels(DEFAULT_SCRIPT))
+    if feat_path.exists():
+        print(f"{feat_path.name} sudah ada. Pakai kode peserta lain.")
+        return 1
 
     models = default_models(cfg)  # sama dengan aplikasi: MediaPipe + detektor (+ pose bila pose.enabled)
     face = None if args.tanpa_detektor else models.face
@@ -121,6 +121,26 @@ def main(argv: list[str] | None = None) -> int:
     if not cap.isOpened():
         print("Kamera tidak bisa dibuka.")
         return 1
+    win = "Sesi uji (q = batal)"
+    view = Pratinjau(cfg)
+    calib = Calibration.default(cfg)
+    check_extractor = FeatureExtractor(cfg, calib)  # terpisah, supaya frame cek posisi tidak memengaruhi sesi
+
+    def process(frame, now):
+        lm = models.ear.process(frame, time.monotonic())
+        faces = face.predict(frame) if face is not None else None
+        return check_extractor.extract(now, lm, faces, None), lm, faces
+
+    if not framing_check(cap, process, view, calib, win, "Cek posisi sebelum uji kejadian"):
+        print("Dibatalkan sebelum mulai; tidak ada data yang disimpan.")
+        cap.release()
+        cv2.destroyAllWindows()
+        models.ear.close()
+        return 1
+    with label_path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["type", "start_sec"])
+        w.writerows(script_labels(DEFAULT_SCRIPT))
     start = time.time()
     with feat_path.open("w", encoding="utf-8") as fh:
         try:
@@ -140,11 +160,9 @@ def main(argv: list[str] | None = None) -> int:
                 if f.ts - start < 0.05:
                     f.ts = start  # first frame anchors t = 0 for the labels
                 fh.write(json.dumps(compact(f.to_dict()), separators=(",", ":")) + "\n")
-                view = frame.copy()
-                cv2.rectangle(view, (0, 0), (view.shape[1], 40), (20, 20, 20), -1)
-                color = (0, 220, 255) if step.event else (255, 255, 255)
-                cv2.putText(view, f"{step.text} ({left:4.1f} s)", (10, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
-                cv2.imshow("Sesi uji (q = batal)", view)
+                view.tick()
+                img, _ = view.render(frame, f, lm, faces, calib, [f"{step.text} ({left:4.1f} s)"], highlight=step.event)
+                cv2.imshow(win, img)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     print("Dibatalkan oleh operator.")
                     break
