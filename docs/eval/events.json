@@ -202,5 +202,101 @@
         "f1": 0.42857142857142855
       }
     ]
+  },
+  {
+    "name": "e02 (prospektif, pejam lama 1 s)",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 14.99515942332852,
+    "at": "2026-12-16T13:14:19",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 15,
+        "tp": 3,
+        "fp": 12,
+        "fn": 0,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.33333333333333337
+      }
+    ]
+  },
+  {
+    "name": "e03 (prospektif, pejam lama 1 s)",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 14.7173064099098,
+    "at": "2026-12-16T13:48:42",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    ]
+  },
+  {
+    "name": "e04 (prospektif, pejam lama 1 s)",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 14.246196402427255,
+    "at": "2026-12-16T14:08:18",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 8,
+        "tp": 1,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.125,
+        "recall": 0.3333333333333333,
+        "f1": 0.18181818181818182
+      }
+    ]
   }
 ]
