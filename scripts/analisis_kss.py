@@ -32,6 +32,7 @@ from src.analysis.replay import read_features, replay  # noqa: E402
 from src.core.config import load_config, resolve_path  # noqa: E402
 
 LAST_SEC = 300.0  # "akhir sesi" = 5 menit terakhir
+MIN_SEC = 600.0   # sesi lebih pendek dari 10 menit tidak dianalisis (protokol: 10-20 menit)
 
 
 def session_summary(features_path: Path, cfg: dict, calib: Calibration) -> dict:
@@ -86,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         fp = d / f"{r['peserta']}_features.jsonl"
         if not fp.exists():
             print(f"lewati {r['peserta']}: {fp.name} tidak ada")
+            continue
+        if float(r["durasi_detik"]) < MIN_SEC:
+            print(f"lewati {r['peserta']}: sesi {float(r['durasi_detik']) / 60:.1f} menit, kurang dari {MIN_SEC / 60:.0f} menit")
             continue
         o, c = float(r["open_ear"]), float(r["closed_ear"])
         ok = r.get("kalibrasi") == "ya" and Calibration.plausible(o, c, cfg)
