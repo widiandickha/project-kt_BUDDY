@@ -229,6 +229,7 @@ export class CalibrationSession {
     const c = cfg.calibration;
     this.total = c.total_sec; this.closedSec = c.closed_sec; this.minSamples = c.min_samples;
     this.start = start; this.open = []; this.closed = [];
+    this.minOpen = c.min_open_ear ?? 0; this.minGap = c.min_gap ?? 0;
   }
   phase(now) { const t = now - this.start; return t < this.total - this.closedSec ? "open" : t < this.total ? "closed" : "done"; }
   progress(now) { return Math.min(1, Math.max(0, (now - this.start) / this.total)); }
@@ -242,6 +243,7 @@ export class CalibrationSession {
     const openEar = median(this.open.map((f) => f.ear_mean));
     const closedEar = percentile(this.closed, 25);
     if (openEar == null || closedEar >= openEar) return null;
+    if (openEar < this.minOpen || openEar - closedEar < this.minGap) return null;  // D-040
     return {
       open_ear: openEar, closed_ear: closedEar, ear_threshold: openEar - 0.4 * (openEar - closedEar),
       shoulder_slouch: median(this.open.map((f) => f.shoulder_slouch)),

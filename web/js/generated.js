@@ -38,7 +38,9 @@ export const CONFIG = {
   "closed_sec": 5,
   "min_samples": 15,
   "default_open_ear": 0.3,
-  "default_closed_ear": 0.12
+  "default_closed_ear": 0.12,
+  "min_open_ear": 0.15,
+  "min_gap": 0.03
  },
  "window": {
   "short_sec": 60,

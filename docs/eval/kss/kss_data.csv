@@ -1,2 +1,4 @@
-peserta,kss_awal,kss_akhir,kacamata,kalibrasi,fps,durasi_menit,frame,hadir,skor_rata,skor_akhir,skor_maks,perclos_rata,menguap,pejam_lama,level_tinggi_detik
-k01,5,7,ya,ya,7.56,20.0,9070,0.978,44.04,24.27,81.48,0.2742,10,67,213
+peserta,kss_awal,kss_akhir,kacamata,fps,kalibrasi,durasi_menit,frame,hadir,skor_rata,skor_akhir,skor_maks,perclos_rata,menguap,pejam_lama,level_tinggi_detik
+k01,5,7,ya,7.56,ya,20.0,9070,0.978,44.04,24.27,81.48,0.2742,10,67,213
+k02,5,7,tidak,9.96,bawaan (kalibrasi tidak valid),15.0,8964,0.956,33.04,22.06,68.9,0.1583,0,46,120
+k03,3,3,tidak,9.93,bawaan (kalibrasi tidak valid),15.0,8938,0.805,31.34,31.97,58.59,0.1096,2,34,0

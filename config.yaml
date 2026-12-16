@@ -21,7 +21,7 @@ ear: {closed_threshold: 0.21, blink_min_ms: 80, microsleep_ms: 400, long_closure
 landmark: {model: models/face_landmarker.task, mar_yawn: 0.45}
 
 # Kalibrasi first-run (4.6): mata terbuka normal lalu pejam sebentar.
-calibration: {total_sec: 20, closed_sec: 5, min_samples: 15, default_open_ear: 0.30, default_closed_ear: 0.12}
+calibration: {total_sec: 20, closed_sec: 5, min_samples: 15, default_open_ear: 0.30, default_closed_ear: 0.12, min_open_ear: 0.15, min_gap: 0.03}  # D-040: tolak kalibrasi yang tidak masuk akal
 
 window: {short_sec: 60, long_sec: 1800, yawn_min_sec: 1.0, yawn_debounce_sec: 10}
 

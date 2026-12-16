@@ -35,6 +35,13 @@ class Calibration:
         return cls(open_ear, closed_ear, shoulder_slouch, face_size_ratio,
                    open_ear - THRESHOLD_FRACTION * (open_ear - closed_ear))
 
+    @staticmethod
+    def plausible(open_ear: float, closed_ear: float, cfg: dict[str, Any]) -> bool:
+        """D-040: reject a calibration whose open eye is implausibly narrow or whose closed phase
+        barely differs from the open phase (eyes not actually closed, or the face poorly tracked)."""
+        c = cfg["calibration"]
+        return open_ear >= float(c.get("min_open_ear", 0.0)) and open_ear - closed_ear >= float(c.get("min_gap", 0.0))
+
     @classmethod
     def default(cls, cfg: dict[str, Any]) -> Calibration:
         """Fallback before the wizard has run: config threshold, no posture/distance baseline."""
@@ -63,6 +70,7 @@ class CalibrationSession:
 
     def __init__(self, cfg: dict[str, Any], start_ts: float) -> None:
         c = cfg["calibration"]
+        self.cfg = cfg
         self.total_sec = float(c["total_sec"])
         self.closed_sec = float(c["closed_sec"])
         self.min_samples = int(c["min_samples"])
@@ -102,7 +110,7 @@ class CalibrationSession:
 
         open_ear = med([f.ear_mean for f in self._open])
         closed_ear = float(np.percentile(self._closed, 25))  # most-closed part of the closed phase
-        if open_ear is None or closed_ear >= open_ear:
+        if open_ear is None or closed_ear >= open_ear or not Calibration.plausible(open_ear, closed_ear, self.cfg):
             return None
         return Calibration.from_values(
             open_ear, closed_ear,

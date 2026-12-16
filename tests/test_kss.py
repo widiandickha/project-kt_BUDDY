@@ -41,3 +41,13 @@ def test_analysis_reports_too_few_sessions(tmp_path: Path) -> None:
         "kalibrasi": "ya", "open_ear": 0.31, "closed_ear": 0.09, "ear_threshold": 0.222})
     assert analisis_kss.main(["--dir", str(tmp_path)]) == 0
     assert "minimal 4 sesi" in (tmp_path / "kss.md").read_text(encoding="utf-8")
+
+
+def test_implausible_calibration_is_rejected() -> None:
+    from src.analysis.calibration import Calibration
+    from src.core.config import load_config
+
+    cfg = load_config()
+    assert Calibration.plausible(0.26, 0.17, cfg)
+    assert not Calibration.plausible(0.0675, 0.0455, cfg)   # face poorly tracked
+    assert not Calibration.plausible(0.2492, 0.2473, cfg)   # eyes not closed

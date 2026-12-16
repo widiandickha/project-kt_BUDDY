@@ -87,9 +87,12 @@ def main(argv: list[str] | None = None) -> int:
         if not fp.exists():
             print(f"lewati {r['peserta']}: {fp.name} tidak ada")
             continue
-        calib = Calibration(float(r["open_ear"]), float(r["closed_ear"]), None, None, float(r["ear_threshold"]))
+        o, c = float(r["open_ear"]), float(r["closed_ear"])
+        ok = r.get("kalibrasi") == "ya" and Calibration.plausible(o, c, cfg)
+        calib = Calibration(o, c, None, None, float(r["ear_threshold"])) if ok else Calibration.default(cfg)  # D-040
         s = session_summary(fp, cfg, calib)
-        data.append({**{k: r[k] for k in ("peserta", "kss_awal", "kss_akhir", "kacamata", "kalibrasi", "fps")},
+        data.append({**{k: r[k] for k in ("peserta", "kss_awal", "kss_akhir", "kacamata", "fps")},
+                     "kalibrasi": "ya" if ok else "bawaan (kalibrasi tidak valid)",
                      "durasi_menit": round(float(r["durasi_detik"]) / 60, 1), **s})
 
     with (d / "kss_data.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -100,10 +103,10 @@ def main(argv: list[str] | None = None) -> int:
     out = ["# Sesi kerja dengan Karolinska Sleepiness Scale", "",
            f"{len(data)} sesi. Skor dihitung ulang dengan analisis aplikasi (config sekarang) dan kalibrasi tiap peserta.",
            "Tidak ada instruksi memejam atau menguap selama sesi.", "",
-           "| Peserta | Menit | FPS | Kacamata | KSS awal | KSS akhir | Skor rata | Skor 5 mnt akhir | PERCLOS | Menguap | Pejam lama |",
-           "|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| Peserta | Menit | FPS | Kacamata | Kalibrasi | KSS awal | KSS akhir | Skor rata | Skor 5 mnt akhir | PERCLOS | Menguap | Pejam lama |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in data:
-        out.append(f"| {r['peserta']} | {r['durasi_menit']} | {r['fps']} | {r['kacamata']} | {r['kss_awal']} | {r['kss_akhir']} | "
+        out.append(f"| {r['peserta']} | {r['durasi_menit']} | {r['fps']} | {r['kacamata']} | {r['kalibrasi']} | {r['kss_awal']} | {r['kss_akhir']} | "
                    f"{r['skor_rata']} | {r['skor_akhir']} | {r['perclos_rata']} | {r['menguap']} | {r['pejam_lama']} |")
     usable = [r for r in data if r["skor_rata"] is not None and r["skor_akhir"] is not None]
     out += ["", "## Korelasi (Spearman, interval bootstrap 95%)", ""]

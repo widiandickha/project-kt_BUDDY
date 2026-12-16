@@ -325,6 +325,11 @@ Keputusan yang diambil saat spesifikasi ambigu atau saat kode menyimpang dari sp
 - **Perubahan:** `ear_adaptive` (aktif): tingkat mata terbuka dilacak sebagai persentil ke-75 EAR selama 60 detik terakhir (minimal 10 detik data), lalu ambang = ambang kalibrasi × persentil / EAR terbuka kalibrasi, dibatasi antara 0,8 × ambang dan ambang kalibrasi. Ambang hanya bisa turun, tidak naik. Dipakai di analisis desktop, evaluator kejadian, dan demo web (`EarBaseline`). Parameter ditetapkan sebelum membandingkan hasil dan tidak disetel ulang.
 - **Dampak pada data yang ada:** k01: mata tertutup 48% → 31%, pejam lama 119 → 67, PERCLOS rata-rata 0,45 → 0,27. Sesi berlabel: pejam lama e01 TP/FP 3/8 → 3/5; p01 dan p02 tidak berubah; menguap tidak berubah. Belum ada label untuk k01, jadi sisa 31% tidak bisa dipastikan apakah pejam sungguhan atau masih efek menunduk. Perlu dikonfirmasi pada peserta baru.
 
+### D-040 · Tolak kalibrasi yang tidak masuk akal
+
+- **Alasan:** dua sesi KSS dari uji 16 Desember (k02, k03) lolos kalibrasi padahal hasilnya tidak masuk akal: k02 EAR terbuka 0,068 (wajah kurang terbaca), k03 selisih terbuka–tertutup hanya 0,002 (mata tidak dipejamkan). Ambang yang dihasilkan (0,059 dan 0,248) membuat mata hampir tidak pernah atau hampir selalu terbaca tertutup.
+- **Perubahan:** kalibrasi ditolak bila EAR terbuka < `calibration.min_open_ear` (0,15) atau selisih terbuka–tertutup < `calibration.min_gap` (0,03); aplikasi lalu meminta ulang atau memakai ambang bawaan. Berlaku di desktop, demo web, dan perekam KSS. `analisis_kss.py` memakai ambang bawaan untuk baris yang kalibrasinya tidak lolos aturan ini.
+
 ## Catatan untuk FASE 2: dataset yang tersedia
 
 Tiga dataset Kaggle yang dimiliki tim:
