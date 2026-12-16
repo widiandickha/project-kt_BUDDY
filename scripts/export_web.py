@@ -34,7 +34,7 @@ from src.core.config import load_config, resolve_path  # noqa: E402
 
 WEB = ROOT / "web"
 POSE_IMGSZ = 320
-CONFIG_KEYS = ("det", "pose", "ear", "landmark", "calibration", "window", "score", "habit", "buddy", "inference")
+CONFIG_KEYS = ("det", "pose", "ear", "ear_adaptive", "landmark", "calibration", "window", "score", "habit", "buddy", "inference")
 
 
 def write_generated(cfg: dict) -> Path:

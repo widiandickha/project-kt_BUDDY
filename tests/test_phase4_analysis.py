@@ -68,6 +68,35 @@ def test_perclos_counts_microsleeps() -> None:
     assert win.stats(end).perclos == pytest.approx(0.2, abs=0.02)
 
 
+def test_long_closure_events_need_one_second() -> None:
+    """D-038: closures of 0.4-1 s still count for PERCLOS but are not long-closure events."""
+    win = SlidingWindow(CFG, 0.21)
+    # every 10 s: a 0.7 s closure at t%10 in [0, 0.7) and a 1.5 s closure at t%10 in [5, 6.5)
+    end = feed(win, 0.0, 30.0, ear_at=lambda t: 0.08 if (t % 10.0) < 0.7 or 5.0 <= (t % 10.0) < 6.5 else 0.31)
+    st = win.stats(end)
+    assert st.perclos > 0.2
+    assert win.total_long_closures == 3
+    win.stats(end + 0.5)  # repeated ticks never count the same closure twice
+    assert win.total_long_closures == 3
+
+def test_adaptive_threshold_follows_downward_gaze() -> None:
+    """D-039: a long stretch of narrowed but open eyes (looking down) is not counted as closed,
+    while a real closure and a strong persistent droop still are."""
+    from src.analysis.sliding_window import EarBaseline
+
+    base = EarBaseline(CFG, 0.21, 0.30)
+    t, thr = 0.0, 0.21
+    while t < 60.0:  # looking down: EAR 0.20, just under the calibrated threshold
+        thr = base.update(frame(t, 0.20))
+        t += DT
+    assert thr < 0.20
+    assert eye_closed(frame(t, 0.20), thr, CFG) is False
+    assert eye_closed(frame(t, 0.08), thr, CFG) is True
+    assert thr >= 0.8 * 0.21 - 1e-9          # never below the floor
+    fixed = copy.deepcopy(CFG)
+    fixed["ear_adaptive"]["enabled"] = False
+    assert EarBaseline(fixed, 0.21, 0.30).update(frame(0, 0.20)) == 0.21
+
 def test_yawn_needs_duration_and_debounce() -> None:
     win = SlidingWindow(CFG, 0.21)
     # short mouth openings (0.5 s, talking) every 5 s -> never a yawn

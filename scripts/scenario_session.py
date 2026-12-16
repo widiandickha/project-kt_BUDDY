@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """FASE 8.2: guided test session. Shows timed instructions on the webcam preview, records
 FrameFeatures (numbers only) and writes the matching label CSV from the script timing.
+Uses the same models as the application (default_models: MediaPipe landmarks + YOLO detector when
+models/best.pt exists, pose only when pose.enabled); --tanpa-detektor reproduces the older sessions.
 
 Usage (only with the participant's written consent):
     python scripts/scenario_session.py --peserta p01 --out docs/eval/sesi
@@ -85,14 +87,15 @@ def step_at(script: tuple[Step, ...], t: float) -> tuple[Step | None, float]:
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point."""
-    from src.detection.ear_calculator import EarCalculator
-    from src.detection.pose_estimator import PoseEstimator
+    from src.core.pipeline import default_models
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--peserta", required=True, help="kode peserta (tanpa nama asli)")
     ap.add_argument("--out", type=Path, default=Path("docs/eval/sesi"))
     ap.add_argument("--camera", type=int, default=None)
     ap.add_argument("--consent", action="store_true", help="lewati prompt persetujuan")
+    ap.add_argument("--tanpa-detektor", action="store_true",
+                    help="seperti sesi lama (s1, p02): hanya landmark, menguap dari rasio mulut")
     args = ap.parse_args(argv)
     if not args.consent and input(f"Peserta {args.peserta} sudah menandatangani persetujuan? ketik 'ya': ").strip().lower() != "ya":
         print("Dibatalkan.")
@@ -107,7 +110,10 @@ def main(argv: list[str] | None = None) -> int:
         w.writerow(["type", "start_sec"])
         w.writerows(script_labels(DEFAULT_SCRIPT))
 
-    ear, pose = EarCalculator(cfg), PoseEstimator(cfg)
+    models = default_models(cfg)  # sama dengan aplikasi: MediaPipe + detektor (+ pose bila pose.enabled)
+    face = None if args.tanpa_detektor else models.face
+    print(f"Model: landmark MediaPipe, detektor YOLO {'aktif' if face is not None else 'mati'}, "
+          f"pose {'aktif' if models.pose is not None else 'mati'}")
     extractor = FeatureExtractor(cfg, Calibration.default(cfg))
     cam = cfg["camera"]
     index = args.camera if args.camera is not None else int(cam["index"])
@@ -127,7 +133,10 @@ def main(argv: list[str] | None = None) -> int:
                 step, left = step_at(DEFAULT_SCRIPT, now - start)
                 if step is None:
                     break
-                f = extractor.extract(now, ear.process(frame, time.monotonic()), None, pose.process(frame))
+                lm = models.ear.process(frame, time.monotonic())
+                faces = face.predict(frame) if face is not None else None
+                pose_res = models.pose.process(frame) if models.pose is not None else None
+                f = extractor.extract(now, lm, faces, pose_res)
                 if f.ts - start < 0.05:
                     f.ts = start  # first frame anchors t = 0 for the labels
                 fh.write(json.dumps(compact(f.to_dict()), separators=(",", ":")) + "\n")
@@ -142,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             cap.release()
             cv2.destroyAllWindows()
-            ear.close()
+            models.ear.close()
     print(f"Fitur: {feat_path}\nLabel: {label_path}")
     return 0
 

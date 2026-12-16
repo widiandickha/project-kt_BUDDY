@@ -11,7 +11,7 @@ Usage:
   (hand_to_forehead in sessions recorded before 15 Dec 2026) are skipped: that detector was removed.
 
 System events are detected with the same rules as the app (fused eye state, PERCLOS closure
->= ear.microsleep_ms, yawn >= window.yawn_min_sec with debounce).
+>= ear.long_closure_ms (D-038; falls back to microsleep_ms), yawn >= window.yawn_min_sec with debounce).
 A detection matches a label of the same type when it starts no earlier than `tolerance` s before
 the label and no later than `after` s after it (default: `after` = `tolerance`, i.e. ±tolerance).
 `--after 8` matches anywhere in the 8-10 s instruction segment of scenario_session.py.
@@ -39,7 +39,7 @@ if str(ROOT) not in sys.path:
 
 from src.analysis.calibration import Calibration  # noqa: E402
 from src.analysis.replay import read_features  # noqa: E402
-from src.analysis.sliding_window import ACTIVE, eye_closed  # noqa: E402
+from src.analysis.sliding_window import ACTIVE, EarBaseline, eye_closed  # noqa: E402
 from src.core.config import load_config, resolve_path  # noqa: E402
 from src.core.events import FrameFeatures  # noqa: E402
 
@@ -77,15 +77,17 @@ def _runs(times: list[float], flags: list[bool]) -> list[tuple[float, float]]:
     return out
 
 
-def detect_events(features: list[FrameFeatures], cfg: dict[str, Any], ear_threshold: float) -> dict[str, list[float]]:
+def detect_events(features: list[FrameFeatures], cfg: dict[str, Any], ear_threshold: float,
+                  open_ear: float | None = None) -> dict[str, list[float]]:
     """Start times (s from the first frame) of system-detected events."""
     if not features:
         return {t: [] for t in EVENT_TYPES}
     t0 = features[0].ts
     times = [f.ts - t0 for f in features]
-    closed = [bool(eye_closed(f, ear_threshold, cfg)) if f.user_present else False for f in features]
+    base = EarBaseline(cfg, ear_threshold, open_ear)  # same adaptive threshold as the application (D-039)
+    closed = [bool(eye_closed(f, base.update(f), cfg)) if f.user_present else False for f in features]
     yawn = [f.user_present and f.yawn > ACTIVE for f in features]
-    micro = float(cfg["ear"]["microsleep_ms"]) / 1000.0
+    micro = float(cfg["ear"].get("long_closure_ms", cfg["ear"]["microsleep_ms"])) / 1000.0
     yawn_min = float(cfg["window"]["yawn_min_sec"])
     debounce = float(cfg["window"]["yawn_debounce_sec"])
 

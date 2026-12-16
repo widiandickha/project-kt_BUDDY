@@ -274,7 +274,7 @@ async function loop() {
 // ---------------- 3. coba ----------------
 const demoCat = catOf("demo-cat");
 function startDemo() {
-  win = new SlidingWindow(CONFIG, calib.ear_threshold);
+  win = new SlidingWindow(CONFIG, calib.ear_threshold, calib.open_ear);
   scorer = new StressScorer(CONFIG);
   habit = new HabitEvaluator(CONFIG, calib);
   mapper = new BuddyEventMapper(CONFIG);
@@ -305,7 +305,7 @@ function demoStep(f, t, out) {
   if (!s.closed && closedRunStart != null) {
     const d = t - closedRunStart;
     closedRunStart = null;
-    if (d >= 1.2) { rec.eyeLong++; feedback("pejam", "😌 Mata terpejam lama terdeteksi"); }
+    if (d >= (CONFIG.ear.long_closure_ms ?? 1200) / 1000) { rec.eyeLong++; feedback("pejam", "😌 Mata terpejam lama terdeteksi"); }
     else if (d >= CONFIG.ear.blink_min_ms / 1000 && d < CONFIG.ear.microsleep_ms / 1000) {
       rec.blinks++;
       const b = $("m-blink"); b.textContent = `kedip ${rec.blinks}`; b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");

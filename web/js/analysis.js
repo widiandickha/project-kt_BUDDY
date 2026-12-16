@@ -98,9 +98,35 @@ function runs(samples, attr, endTs) {
   });
   return out;
 }
+// D-039: adaptive EAR threshold, same rule as src/analysis/sliding_window.py EarBaseline.
+export class EarBaseline {
+  constructor(cfg, thr, openEar) {
+    const a = cfg.ear_adaptive || {};
+    this.enabled = !!a.enabled; this.window = a.window_sec ?? 60; this.pct = a.percentile ?? 75;
+    this.minSec = a.min_sec ?? 10; this.floor = a.floor_ratio ?? 0.8;
+    this.buf = []; this.setThreshold(thr, openEar ?? cfg.calibration.default_open_ear);
+  }
+  setThreshold(thr, openEar) {
+    this.thr = thr;
+    if (openEar != null) this.openEar = Math.max(openEar, thr + 1e-6);
+    this.current = thr;
+  }
+  update(f) {
+    if (!this.enabled) return this.thr;
+    if (f.user_present && f.ear_mean != null) this.buf.push([f.ts, f.ear_mean]);
+    while (this.buf.length && this.buf[0][0] < f.ts - this.window) this.buf.shift();
+    if (!this.buf.length || this.buf[this.buf.length - 1][0] - this.buf[0][0] < this.minSec) return (this.current = this.thr);
+    const v = this.buf.map((b) => b[1]).sort((x, y) => x - y);
+    const pos = (v.length - 1) * this.pct / 100, lo = Math.floor(pos), hi = Math.ceil(pos);
+    const base = v[lo] + (v[hi] - v[lo]) * (pos - lo);  // numpy "linear" percentile
+    this.current = Math.min(this.thr, Math.max(this.floor * this.thr, this.thr * base / this.openEar));
+    return this.current;
+  }
+}
 export class SlidingWindow {
-  constructor(cfg, thr) {
+  constructor(cfg, thr, openEar) {
     this.cfg = cfg; this.span = cfg.window.short_sec; this.thr = thr;
+    this.baseline = new EarBaseline(cfg, thr, openEar);
     this.blinkMin = cfg.ear.blink_min_ms / 1000; this.micro = cfg.ear.microsleep_ms / 1000;
     this.yawnMin = cfg.window.yawn_min_sec; this.yawnDeb = cfg.window.yawn_debounce_sec;
     this.samples = []; this.lastYawn = -Infinity; this.counted = [];
@@ -109,7 +135,7 @@ export class SlidingWindow {
   add(f) {
     const s = {
       ts: f.ts, present: f.user_present,
-      closed: f.user_present ? eyeClosed(f, this.thr, this.cfg) : null,
+      closed: f.user_present ? eyeClosed(f, this.baseline.update(f), this.cfg) : null,
       yawn: f.user_present && f.yawn > ACTIVE,
       nose: f.user_present ? f.nose_xy : null,
     };

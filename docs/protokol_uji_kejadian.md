@@ -1,5 +1,7 @@
 # Protokol Uji Kejadian (Stress Buddy desktop)
 
+> **Pembaruan 16 Desember (D-038):** uji berikutnya memakai ambang pejam lama 1 detik dan dijalankan lewat `UJI_PESERTA.bat` menu 1 (kode `e01`, `e02`, …; hasil di `docs/eval/sesi_v2/`). Panduan singkat: [PANDUAN_UJI_PESERTA.md](PANDUAN_UJI_PESERTA.md). Sesi lama (s1, p02) tetap dilaporkan terpisah sebagai hasil retrospektif.
+
 Tujuan: mengukur apakah aplikasi desktop mendeteksi **menguap** dan **pejam lama** pada saat yang tepat (deteksi tangan ke dahi sudah dihapus, lihat D-036). Sekarang baru ada 2 sesi, jadi targetnya **8–10 peserta**.
 
 ## Ringkasnya

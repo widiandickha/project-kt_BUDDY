@@ -54,7 +54,7 @@ class AnalysisEngine:
         self.cfg = cfg
         self.bus = bus
         self.calibration = calibration
-        self.window = SlidingWindow(cfg, calibration.ear_threshold)
+        self.window = SlidingWindow(cfg, calibration.ear_threshold, calibration.open_ear)
         self.scorer = StressScorer(cfg)
         self.burnout = BurnoutTrend(cfg)
         self.habits = HabitEvaluator(cfg, calibration, clock=clock)
@@ -63,7 +63,7 @@ class AnalysisEngine:
     def set_calibration(self, calibration: Calibration) -> None:
         """Apply a new user calibration everywhere."""
         self.calibration = calibration
-        self.window.set_threshold(calibration.ear_threshold)
+        self.window.set_threshold(calibration.ear_threshold, calibration.open_ear)
         self.habits.set_calibration(calibration)
 
     def add(self, f: FrameFeatures) -> None:

@@ -219,6 +219,7 @@ class Pipeline:
         self._last_level: str | None = None
         self._burnout = False
         self._yawns = 0
+        self._long_closures = 0
         self._record = record_path.open("a", encoding="utf-8") if record_path else None
         self._record_lock = threading.Lock()
 
@@ -333,6 +334,9 @@ class Pipeline:
         for _ in range(window.total_yawns - self._yawns):
             self.repo.add_event(now, sid, "yawn", 1, {})
         self._yawns = window.total_yawns
+        for _ in range(window.total_long_closures - self._long_closures):
+            self.repo.add_event(now, sid, "eye_closed_long", 1, {})
+        self._long_closures = window.total_long_closures
         events += self.mapper.tick(now)
 
         if now - self._last_log >= self.log_every and sid is not None:

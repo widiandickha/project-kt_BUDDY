@@ -312,7 +312,18 @@ Keputusan yang diambil saat spesifikasi ambigu atau saat kode menyimpang dari sp
 
 - **Alasan:** setelah D-036, pose hanya dipakai pengingat postur yang tidak dievaluasi, tetapi menggandakan latensi inferensi (59 menjadi 33 ms tanpa pose di laptop Windows Ryzen 7 8840HS). Beban CPU ~710% di laptop itu berasal dari thread OpenMP PyTorch yang berputar saat menganggur (busy-wait); `OMP_WAIT_POLICY=PASSIVE` menurunkannya ke ~120% pada FPS yang sama, sedangkan `torch.set_num_threads` dan `OMP_NUM_THREADS` tidak berpengaruh.
 - **Perubahan:** `pose.enabled: false` di `config.yaml`; `default_models` dan `scripts/benchmark_fps.py` tidak memuat pose bila mati; `src/__init__.py` menyetel `OMP_WAIT_POLICY=PASSIVE` (nilai dari lingkungan tetap dihormati). Pengingat postur bungkuk tidak aktif tanpa pose; pengingat jarak layar tetap jalan karena memakai landmark wajah, dan kehadiran pengguna kini hanya dari landmark. Demo web tidak diubah.
-- **Dampak:** dengan detektor, CPU 733% → 124%; tanpa detektor 15%. Angka di `docs/eval/performance.md`.
+- **Dampak (pengukuran ulang 16 Des, 3 × 30 detik, baterai):** dengan detektor, penantian pasif saja menurunkan CPU 720% → 240%, lalu tanpa pose 166% (tanpa pose tetapi tunggu bawaan masih 707%); tanpa detektor 25%. Penantian pasif menaikkan latensi (32 → 54 ms tanpa pose) tanpa menurunkan FPS di bawah 10. Angka di `docs/eval/performance.md`.
+
+### D-038 · Kejadian pejam lama butuh minimal 1 detik
+
+- **Alasan:** pada dua sesi uji kejadian, pejam lama palsu berdurasi median 0,7–0,8 detik, sedangkan pejam sesuai instruksi 1,0–4,9 detik. Batas 0,4 detik ikut menghitung kedipan lambat (precision 0,09–0,11). Batas 1,0 detik dipilih post hoc dan harus dikonfirmasi pada partisipan baru.
+- **Perubahan:** `ear.long_closure_ms: 1000`. Jendela analisis menghitung pejam ≥ 1 detik sebagai kejadian `eye_closed_long` (dicatat pipeline ke tabel `events`); evaluator kejadian memakai batas yang sama; demo web memakai nilai ini untuk umpan balik pejam lama (sebelumnya 1,2 detik). PERCLOS tetap memakai `microsleep_ms` 400 ms, jadi skor tidak berubah.
+
+### D-039 · Ambang EAR adaptif terhadap arah pandang
+
+- **Alasan:** pada sesi kerja nyata k01 (20 menit mengetik, berkacamata), mata terbaca tertutup 48% waktu dan 67–75% pada menit 5–15, dengan 119 kejadian pejam lama. Median EAR saat bekerja 0,229 dibanding 0,260 saat kalibrasi menatap layar: menunduk ke keyboard menyempitkan mata dalam waktu lama sehingga EAR terus di bawah ambang tetap.
+- **Perubahan:** `ear_adaptive` (aktif): tingkat mata terbuka dilacak sebagai persentil ke-75 EAR selama 60 detik terakhir (minimal 10 detik data), lalu ambang = ambang kalibrasi × persentil / EAR terbuka kalibrasi, dibatasi antara 0,8 × ambang dan ambang kalibrasi. Ambang hanya bisa turun, tidak naik. Dipakai di analisis desktop, evaluator kejadian, dan demo web (`EarBaseline`). Parameter ditetapkan sebelum membandingkan hasil dan tidak disetel ulang.
+- **Dampak pada data yang ada:** k01: mata tertutup 48% → 31%, pejam lama 119 → 67, PERCLOS rata-rata 0,45 → 0,27. Sesi berlabel: pejam lama e01 TP/FP 3/8 → 3/5; p01 dan p02 tidak berubah; menguap tidak berubah. Belum ada label untuk k01, jadi sisa 31% tidak bisa dipastikan apakah pejam sungguhan atau masih efek menunduk. Perlu dikonfirmasi pada peserta baru.
 
 ## Catatan untuk FASE 2: dataset yang tersedia
 

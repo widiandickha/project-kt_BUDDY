@@ -170,5 +170,37 @@
         "f1": null
       }
     ]
+  },
+  {
+    "name": "e01 (prospektif, pejam lama 1 s)",
+    "tolerance": 2.0,
+    "after": 2.0,
+    "ear_threshold": 0.21,
+    "fps": 18.720940161659374,
+    "at": "2026-12-16T00:38:33",
+    "results": [
+      {
+        "type": "yawn",
+        "labels": 3,
+        "detected": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      {
+        "type": "eye_closed_long",
+        "labels": 3,
+        "detected": 11,
+        "tp": 3,
+        "fp": 8,
+        "fn": 0,
+        "precision": 0.2727272727272727,
+        "recall": 1.0,
+        "f1": 0.42857142857142855
+      }
+    ]
   }
 ]

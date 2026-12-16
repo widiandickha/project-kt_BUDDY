@@ -46,3 +46,6 @@ docs/pengumpulan/*_lokal.md
 data/frame_manual/
 frame_manual.zip
 /LABEL_MATA.bat
+
+# data uji yang bukan rekaman peserta (jangan di-commit)
+docs/eval/**/tanpa_rekaman/

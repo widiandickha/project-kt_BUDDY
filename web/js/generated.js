@@ -9,6 +9,7 @@ export const CONFIG = {
   "landmark_classes": []
  },
  "pose": {
+  "enabled": false,
   "model": "models/yolov8n-pose.pt",
   "min_kp_conf": 0.5
  },
@@ -16,9 +17,17 @@ export const CONFIG = {
   "closed_threshold": 0.21,
   "blink_min_ms": 80,
   "microsleep_ms": 400,
+  "long_closure_ms": 1000,
   "fusion_w_ear": 0.6,
   "fusion_w_yolo": 0.4,
   "fusion_threshold": 0.5
+ },
+ "ear_adaptive": {
+  "enabled": true,
+  "window_sec": 60,
+  "percentile": 75,
+  "min_sec": 10,
+  "floor_ratio": 0.8
  },
  "landmark": {
   "model": "models/face_landmarker.task",
